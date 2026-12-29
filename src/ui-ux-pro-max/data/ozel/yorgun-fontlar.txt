@@ -1,0 +1,49 @@
+# Yorgun yazı tipleri. Bu listedekiler önerilmez; scripts/ozel.py okur. Son kontrol: 2026-12-25
+# Satır: ad | dalga | not.  dalga 1-2 = kaynaklarla belgeli, 3 = tahmin (yükselen)
+Inter|1|her yerde
+Inter Tight|1|Inter'in kardeşi
+Roboto|1|varsayılan
+Arial|1|sistem
+Helvetica|1|sistem
+Open Sans|1|varsayılan
+Lato|1|varsayılan
+Montserrat|1|varsayılan
+Poppins|1|varsayılan
+Raleway|1|varsayılan
+Nunito|1|varsayılan
+Playfair Display|1|"zarif" kestirmesi
+DM Sans|2|Inter'den ilk kaçış
+Manrope|2|Inter'den ilk kaçış
+Outfit|2|Inter'den ilk kaçış
+Figtree|2|Inter'den ilk kaçış
+Sora|2|Inter'den ilk kaçış
+Rubik|2|yaygın liste
+Plus Jakarta Sans|2|SaaS şablonu
+Space Grotesk|2|Inter'den kaçışın kendisi
+Space Mono|2|"teknik" kostümü
+Geist|2|create-next-app ve v0
+Geist Sans|2|create-next-app ve v0
+Geist Mono|2|create-next-app ve v0
+JetBrains Mono|2|küçük etiket kostümü
+Instrument Serif|2|eğik tek kelime vurgusu
+Instrument Sans|2|Instrument Serif'in eşi
+Fraunces|2|krem zemin takımı
+Recoleta|2|krem zemin takımı
+Newsreader|2|krem zemin takımı
+Cormorant Garamond|2|"lüks" kestirmesi
+DM Serif Display|2|"zarif" kestirmesi
+Mona Sans|2|GitHub dalgası
+Satoshi|2|ücretsiz "zevkli" set
+General Sans|2|ücretsiz "zevkli" set
+Clash Display|2|ücretsiz "zevkli" set
+Cabinet Grotesk|2|ücretsiz "zevkli" set
+Bebas Neue|2|afiş kestirmesi
+Oswald|2|afiş kestirmesi
+Syne|3|"farklı olsun" refleksi
+Bricolage Grotesque|3|karşı listelerin gözdesi
+Hanken Grotesk|3|karşı listelerin gözdesi
+Schibsted Grotesk|3|karşı listelerin gözdesi
+Familjen Grotesk|3|karşı listelerin gözdesi
+Commit Mono|3|karşı listelerin gözdesi
+IBM Plex Mono|3|"teknik" kostümü
+Avenir Next|3|Opus 5.6 sayfalarında sık

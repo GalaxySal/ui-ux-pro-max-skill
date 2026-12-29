@@ -2,6 +2,14 @@
 
 {{DESCRIPTION}}
 {{QUICK_REFERENCE}}
+## House rules of this fork (they win over anything below)
+
+- Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining.
+- Never invent testimonials, logos, user counts or stats. Leave the section out instead.
+- Light by default. Go dark only when the brief asks for it or the product is used in the dark or to view images.
+- Glass, aurora, neumorphism, clay, bento and glow only when the user names them.
+- Number steps only when the order matters. No stat banner, FAQ accordion or pill badge that the brief did not ask for.
+
 # Prerequisites
 
 The bundled scripts require Python 3 (standard library only — no third-party packages, no network access). Check if it is available:

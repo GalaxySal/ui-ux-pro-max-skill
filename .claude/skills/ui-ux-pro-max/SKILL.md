@@ -7,6 +7,14 @@ description: "UI/UX design intelligence for web, mobile, and desktop. This skill
 
 Searchable local UI/UX guidance: 80 searchable styles (51 active), 194 product palettes and exact reasoning profiles, 74 font pairings, 141 UX guidelines, 105 curated icons, 20 GSAP presets, 25 chart types, and 23 technology stacks.
 
+## House rules of this fork (they win over anything below)
+
+- Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining.
+- Never invent testimonials, logos, user counts or stats. Leave the section out instead.
+- Light by default. Go dark only when the brief asks for it or the product is used in the dark or to view images.
+- Glass, aurora, neumorphism, clay, bento and glow only when the user names them.
+- Number steps only when the order matters. No stat banner, FAQ accordion or pill badge that the brief did not ask for.
+
 ## When to Apply
 
 Use this Skill when the task involves **UI structure, visual design decisions, interaction patterns, or user experience quality control**: designing new pages, creating/refactoring UI components, choosing color/typography/spacing/layout systems, reviewing UI for UX/accessibility/consistency, implementing navigation/animation/responsive behavior, or improving perceived quality and usability.

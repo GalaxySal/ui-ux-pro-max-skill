@@ -1,3 +1,11 @@
+> **Bu bir türevdir.** [Next Level Builder](https://github.com/nextlevelbuilder)'ın [ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) projesinden türetildi. Araç, veri ve fikir onlarındır; beğendiysen orijinaline yıldız ver. Aynı MIT lisansıyla dağıtılır.
+>
+> **Farkı:** Türkçe harfleri eksik veya fazla kullanılmış yazı tiplerini önermez, 27 yeni yazı çifti ekler, mavi-mor 94 paletin yerine konusundan türeyen 24 palet kullanır. Cam, aurora ve benzeri yorgun stilleri yalnızca adıyla istenince, koyu temayı yalnızca gerekince önerir. Pano, giriş ekranı veya uygulama istenince tanıtım sayfası değil, ekran düzeni verir. Orijinal tablolar değişmedi; katman `src/ui-ux-pro-max/scripts/ozel.py` ve `src/ui-ux-pro-max/data/ozel/` içindedir. `UUPM_ORIJINAL=1` ortam değişkeni katmanı kapatır; orijinal testler de böyle çalıştırılır.
+>
+> **Neden:** [Slop Bench](https://github.com/dailydotdev/slop-bench) (daily.dev, CC BY 4.0) ölçümünde orijinal araç, hiçbir şey kurmamaktan daha fazla yapay zekâ izi bıraktı. Buradaki stil kuralları o ölçümde artan izlere göre seçildi. Bu fork henüz aynı testten geçmedi.
+>
+> *This is a modified fork of ui-ux-pro-max-skill by Next Level Builder (MIT). It is not the official version.*
+
 # [UI UX Pro Max](https://uupm.cc)
 
 <p align="center">

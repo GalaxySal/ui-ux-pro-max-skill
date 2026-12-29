@@ -1,0 +1,122 @@
+"""Fork katmanının testleri."""
+import csv
+import os
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import ozel  # noqa: E402
+
+
+def luminance(color):
+    parts = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = (c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in parts)
+    return .2126 * r + .7152 * g + .0722 * b
+
+
+def contrast(a, b):
+    high, low = sorted((luminance(a), luminance(b)), reverse=True)
+    return (high + .05) / (low + .05)
+
+
+class OzelTest(unittest.TestCase):
+    def table(self, name, original="0"):
+        path = ROOT / "data" / name
+        with open(path, encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": original}):
+            return rows, ozel.apply(path, rows)
+
+    def test_every_product_keeps_a_palette_and_none_is_blue_violet(self):
+        before, after = self.table("colors.csv")
+        self.assertEqual([r["Product Type"] for r in before], [r["Product Type"] for r in after])
+        self.assertFalse([r["Product Type"] for r in after if ozel.blue_violet(r["Primary"])])
+        self.assertEqual({tuple(r) for r in after}, {tuple(before[0])})
+
+    def test_own_palettes_are_readable(self):
+        for r in ozel._rows("paletler.csv"):
+            for text, surface in (("On Primary", "Primary"), ("On Secondary", "Secondary"), ("On Accent", "Accent"),
+                                  ("Foreground", "Background"), ("Card Foreground", "Card"),
+                                  ("Muted Foreground", "Muted"), ("On Destructive", "Destructive")):
+                self.assertGreaterEqual(contrast(r[text], r[surface]), 4.5, (r["Notes"], text))
+
+    def test_fonts_carry_turkish_and_are_not_worn_out(self):
+        _, pairs = self.table("typography.csv")
+        self.assertEqual(len({r["No"] for r in pairs}), len(pairs))
+        for r in pairs:
+            for font in (r["Heading Font"], r["Body Font"]):
+                self.assertTrue(font in ozel.OTHER_SCRIPTS or ozel.font_ok(font), (r["Font Pairing Name"], font))
+        _, fonts = self.table("google-fonts.csv")
+        self.assertNotIn("Inter", {r["Family"] for r in fonts})
+
+    def test_tired_styles_come_only_when_named(self):
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0"}):
+            for r in self.table("ui-reasoning.csv")[1]:
+                kept = {s.strip() for s in r["Style_Priority"].split("+")} & set(ozel.RESTRICTED)
+                allowed = ozel.ALLOWED.get(r["UI_Category"], set())
+                if r["UI_Category"] in ozel.DARK_OK:
+                    allowed = allowed | {"Dark Mode (OLED)"}
+                self.assertLessEqual(kept, allowed, r["UI_Category"])
+                self.assertNotIn("style:glassmorphism", r["Decision_Rules"])
+            self.assertEqual(ozel.requested_styles("glassmorphism saas"), ["Glassmorphism"])
+            self.assertEqual(ozel.requested_styles("buzlu cam efektli panel"), ["Glassmorphism"])
+            self.assertEqual(ozel.requested_styles("LIQUID GLASS app"), ["Liquid Glass"])
+            self.assertEqual(ozel.requested_styles("glasses shop"), [])
+            self.assertFalse(ozel.style_ok({"Style Category": "Aurora UI"}, "modern saas"))
+
+    def test_product_lists_match_the_data(self):
+        products = {r["Product Type"] for r in self.table("products.csv")[0]}
+        self.assertLessEqual(ozel.DARK_OK | set(ozel.ALLOWED) | set(ozel.INSTEAD), products)
+        with open(ROOT / "data" / "styles.csv", encoding="utf-8", newline="") as f:
+            styles = {r["Style Category"] for r in csv.DictReader(f)}
+        self.assertLessEqual(set(ozel.RESTRICTED), styles)
+        for text in ozel.INSTEAD.values():
+            for style in text.split(" + "):
+                self.assertTrue(any(s == style or s.startswith(style + " (") for s in styles), style)
+
+    def test_dark_needs_a_reason(self):
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0"}):
+            self._dark()
+
+    def _dark(self):
+        self.assertTrue(ozel.prefer_light("SaaS (General)", False))
+        self.assertFalse(ozel.prefer_light("SaaS (General)", True))
+        self.assertFalse(ozel.prefer_light("Theater/Cinema", False))
+        self.assertFalse(ozel.prefer_light("Developer Tool / IDE", False, "developer tool without light mode"))
+        for r in ozel._rows("paletler.csv"):
+            if luminance(r["Background"]) < .18:
+                self.assertIn(r["Product Type"], ozel.DARK_OK)
+
+    def test_screens_are_not_landing_pages(self):
+        cases = {"saas dashboard": "Dashboard Screen", "satış panosu": "Dashboard Screen", "yönetim paneli": "Dashboard Screen",
+                 "login page": "Form Screen", "ayarlar ekranı": "Form Screen", "kod editörü": "App Screen",
+                 "kitap takip uygulaması": "App Screen", "crm app": "App Screen",
+                 "otel rezervasyonu, tanıtım sayfası değil": "App Screen", "saas, not a landing page": "App Screen",
+                 "landing page for analytics dashboard": None, "uygulama tanıtım sayfası": None,
+                 "coffee shop website": None, "portfolio": None, "happy apparel shop": None, "karaca mağazası": None}
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0"}):
+            for query, expected in cases.items():
+                self.assertEqual((ozel.screen_pattern(query) or {}).get("Pattern Name"), expected, query)
+
+    def test_no_cream_background(self):
+        for r in ozel._rows("paletler.csv"):
+            red, green, blue = (int(r["Background"][i:i + 2], 16) for i in (1, 3, 5))
+            if luminance(r["Background"]) > .5:
+                self.assertFalse(red > green > blue and red - blue >= 4, r["Notes"])
+
+    def test_search_only_words_stay_hidden(self):
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0"}):
+            shown = ozel.finish("typography", [{"Mood/Style Keywords": r["Mood/Style Keywords"]} for r in ozel._rows("yazi-ciftleri.csv")])
+        self.assertFalse([r for r in shown if "typography pairing" in r["Mood/Style Keywords"]])
+
+    def test_original_mode_changes_nothing(self):
+        for name in ozel.RULES:
+            before, after = self.table(name, "1")
+            self.assertIs(before, after)
+
+
+if __name__ == "__main__":
+    unittest.main()

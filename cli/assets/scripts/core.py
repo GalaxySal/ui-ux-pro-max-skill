@@ -12,6 +12,8 @@ from math import log
 from collections import defaultdict
 from itertools import islice
 
+import ozel
+
 # ============ CONFIGURATION ============
 DATA_DIR = Path(__file__).parent.parent / "data"
 MAX_RESULTS = 3
@@ -658,7 +660,7 @@ def _load_csv_snapshot(filepath, attempts=3):
     for _ in range(attempts):
         before = _file_signature(filepath)
         with open(filepath, 'r', encoding='utf-8') as f:
-            rows = list(csv.DictReader(f))
+            rows = ozel.apply(filepath, list(csv.DictReader(f)))
         after = _file_signature(filepath)
         if before == after:
             _csv_cache[filepath] = (after, rows)
@@ -1163,7 +1165,8 @@ def search(query, domain=None, max_results=MAX_RESULTS, diagnostics=False, rtl=N
             ),
             # RTL is metadata, not a ranking signal: score the full corpus,
             # then drop non-matching rows before max_results truncation.
-            ranked_filter=(
+            ranked_filter=ozel.style_filter(
+                search_domain, query,
                 _rtl_row_filter(rtl_level) if rtl_level is not None else None
             ),
             cache_variant="active-only" if search_domain == "style" else "",
@@ -1173,6 +1176,7 @@ def search(query, domain=None, max_results=MAX_RESULTS, diagnostics=False, rtl=N
         results = []
         diagnostic.update({"abstained": True, "reason": "unsupported-library"})
 
+    results = ozel.finish(search_domain, results)
     out = {
         "domain": domain,
         "query": query,

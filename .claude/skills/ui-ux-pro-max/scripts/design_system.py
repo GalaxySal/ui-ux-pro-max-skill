@@ -27,6 +27,7 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
+import ozel
 from core import search, DATA_DIR
 from reasoning_contract import apply_decision_rules, parse_decision_rules
 
@@ -540,7 +541,7 @@ def _read_csv_rows(filepath: Path) -> list:
         raise DataFileError(f"Required data file not found: {filepath}")
     try:
         with open(filepath, 'r', encoding='utf-8', newline='') as f:
-            rows = list(csv.DictReader(f))
+            rows = ozel.apply(filepath, list(csv.DictReader(f)))
     except (OSError, UnicodeDecodeError, csv.Error) as exc:
         raise DataFileError(f"Unable to read required data file: {filepath}") from exc
     if not rows:
@@ -763,6 +764,7 @@ class DesignSystemGenerator:
         light_mode_query = _light_mode_search_query(query)
         explicit_light = light_mode_query is not None
         search_query = light_mode_query if explicit_light else _strip_negated_dark(query)
+        search_query = ozel.strip_not_landing(search_query)
 
         # Step 1: First search product to get category
         product_result = search(search_query, "product", 1)
@@ -775,7 +777,10 @@ class DesignSystemGenerator:
 
         # Step 2: Get reasoning rules for this category
         reasoning = self._apply_reasoning(category, query)
-        style_priority = reasoning.get("style_priority", [])
+        style_priority = ozel.requested_styles(query) + reasoning.get("style_priority", [])
+        if (reasoning.get("preferred_mode") != "dark"
+                and ozel.prefer_light(category, _query_wants_dark(query), query)):
+            explicit_light = True
 
         # DESIGN_VARIANCE dial: bias style retrieval/selection toward
         # centered-minimal (low) or bold-asymmetric (high) keywords.
@@ -846,6 +851,9 @@ class DesignSystemGenerator:
         if dense_app_mode and _pattern_is_landing(best_landing, reasoning.get("pattern", "")):
             resolved_pattern = _APP_SHELL_PATTERN
             pattern_derivation = "app_shell"
+        elif ozel.screen_pattern(query):
+            resolved_pattern = ozel.screen_pattern(query)
+            pattern_derivation = "screen"
         dial_conflicts = _collect_dial_conflicts(density_info, best_style)
 
         # MOTION_INTENSITY dial: pull a matching GSAP skeleton from motion.csv
