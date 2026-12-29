@@ -7,6 +7,16 @@ description: "UI/UX design intelligence for web, mobile, and desktop. This skill
 
 Searchable local UI/UX guidance: 80 searchable styles (51 active), 194 product palettes and exact reasoning profiles, 74 font pairings, 141 UX guidelines, 105 curated icons, 20 GSAP presets, 25 chart types, and 23 technology stacks.
 
+## Decide first
+
+Before you search, settle these in a sentence each. If the project has a `DESIGN.md` or similar, or another installed design skill already covers them, follow that and skip this step.
+
+1. Who uses this, where, and what are they doing at that moment?
+2. What would everyone build for this request? Do not build that, or its easy opposite.
+3. What from the subject itself will people remember? Show the real thing, and give it a job on the page. Decoration around the subject does not count.
+
+Then search for colors, fonts and layout that serve those answers. The data is material, not the decision: when a result contradicts an answer, the answer wins.
+
 ## House rules of this fork (they win over anything below)
 
 - Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining.
@@ -14,6 +24,9 @@ Searchable local UI/UX guidance: 80 searchable styles (51 active), 194 product p
 - Light by default. Go dark only when the brief asks for it or the product is used in the dark or to view images.
 - Glass, aurora, neumorphism, clay, bento and glow only when the user names them.
 - Number steps only when the order matters. No stat banner, FAQ accordion or pill badge that the brief did not ask for.
+- On screens people work with: a status never looks like a button, never covers content, and uses at most two signals. When an item is done, its wording, main action and place name the next step. A state change does not resize a row or move other controls.
+- What people look for most is a list or a figure, not a sentence.
+- Before delivering, use the screen: empty, partly done, all done, and with a busy day's data. If everything is red, nothing is urgent.
 
 ## When to Apply
 
