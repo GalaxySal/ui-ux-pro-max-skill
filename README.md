@@ -6,6 +6,30 @@
 >
 > *This is a modified fork of ui-ux-pro-max-skill by Next Level Builder (MIT). It is not the official version.*
 
+## Bu sürümü kurmak / Install this fork
+
+Claude Code içinde / inside Claude Code:
+
+```
+/plugin marketplace add GalaxySal/ui-ux-pro-max-skill
+/plugin install ui-ux-pro-max@ui-ux-pro-max-skill
+```
+
+Orijinali kuruluysa önce kaldır, ikisi aynı adı kullanıyor / Remove the original first, both use the same name:
+
+```
+/plugin uninstall ui-ux-pro-max@ui-ux-pro-max-skill
+/plugin marketplace remove ui-ux-pro-max-skill
+```
+
+Eklenti kullanmadan: `.claude/skills/ui-ux-pro-max` klasörünü `~/.claude/skills/` içine kopyala. Arama için Python 3 gerekir.
+Without the plugin: copy `.claude/skills/ui-ux-pro-max` into `~/.claude/skills/`. Searching needs Python 3.
+
+Sayfanın geri kalanı orijinal projenin belgesidir; oradaki `npm` ve `uipro` komutları **orijinali** kurar.
+The rest of this page is the original project's documentation; its `npm` and `uipro` commands install the **original**.
+
+---
+
 # [UI UX Pro Max](https://uupm.cc)
 
 <p align="center">
@@ -265,6 +289,8 @@ Many users ask about the differences between the open-source and premium version
 👉 *For more details on upgrading to the Premium tier, visit [uupm.cc](https://uupm.cc).*
 
 ## Installation
+
+> These commands install the original project. For this fork, see [Install this fork](#bu-sürümü-kurmak--install-this-fork).
 
 ### Using Claude Marketplace (Claude Code)
 
