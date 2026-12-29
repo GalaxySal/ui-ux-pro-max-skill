@@ -17,9 +17,10 @@ Then search for colors, fonts and layout that serve those answers. The data is m
 - Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining.
 - Never invent testimonials, logos, user counts or stats. Leave the section out instead.
 - Light by default. Go dark only when the brief asks for it or the product is used in the dark or to view images.
+- Blue, indigo or violet is the main color only when the subject or brand calls for it. "It looks trustworthy" is not a reason.
 - Glass, aurora, neumorphism, clay, bento and glow only when the user names them.
 - Number steps only when the order matters. No stat banner, FAQ accordion or pill badge that the brief did not ask for.
-- On screens people work with: a status never looks like a button, never covers content, and uses at most two signals. When an item is done, its wording, main action and place name the next step. A state change does not resize a row or move other controls.
+- On screens people work with: a status never looks like a button, never covers content, and uses at most two signals. When an item is done, its wording, main action and place name the next step. A state change does not resize a row or move other controls. Finished work never sits above work that is waiting.
 - What people look for most is a list or a figure, not a sentence.
 - Before delivering, use the screen: empty, partly done, all done, and with a busy day's data. If everything is red, nothing is urgent.
 
