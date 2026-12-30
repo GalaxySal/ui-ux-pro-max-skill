@@ -10,7 +10,7 @@
     "audit:file": "node scripts/design-audit.mjs --file ./index.html"
   },
   "devDependencies": {
-    "playwright": "^1.49.0"
+    "playwright": "^1.66.1"
   },
   "engines": {
     "node": ">=18"

@@ -22,7 +22,7 @@ This guide will help you get started quickly.
 
 ### Prerequisites
 
-- **Node.js** 18+ and **npm**
+- **Node.js** 22.12+ and **npm**
 - **Python 3.x**
 - **Bun** (for building the CLI)
 - **Git**

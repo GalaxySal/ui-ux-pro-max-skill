@@ -13,7 +13,7 @@ The `autoclaw` platform config targets the first two paths, so an installed skil
 ## Prerequisites
 
 - AutoClaw installed (download from <https://autoclaw.z.ai/?channel=zai>)
-- Node.js 18+ and npm (for the CLI installer)
+- Node.js 22.12+ and npm (for the CLI installer)
 - Python 3.x on your system (the bundled search script uses only the standard library)
 
 ---
