@@ -93,9 +93,15 @@ Extract key information from user request:
 - **Product type**: Entertainment (social, video, music, gaming), Tool (scanner, editor, converter), Productivity (task manager, notes, calendar), or hybrid
 - **Target audience**: C-end consumer users; consider age group, usage context (commute, leisure, work)
 - **Style keywords**: visual tone or layout terms matched against `data/styles.csv` via `--domain style` (e.g., minimal, dark mode, glassmorphism, brutalism, bento, claymorphism, aurora, playful, vibrant, or immersive)
-- **Stack**: whatever the user is actually building with — infer it from the project
-  (package.json, existing files, explicit request) or ask. Then load its rules with
-  `--stack <name>` (see "Available Stacks"). Do not assume React Native.
+- **Stack**: the project's own stack, or the one the user names, always wins; React, Next.js and Vue get the same care as the rest. Detect it from `package.json` deps (react/next/vue/svelte/astro/solid-js/nuxt/@angular), `pubspec.yaml` (Flutter), `*.xcodeproj`/`Package.swift` (SwiftUI), `composer.json` (Laravel), or React Native markers (`app.json` + `react-native` dep). For a **new web project** with no stack given, propose one with a one-line reason and continue unless the user objects:
+  - One page, little interaction: plain HTML, CSS and JavaScript (`vanilla-js`)
+  - Content site: `astro`
+  - Site plus a dashboard, editor or other busy area: `astro`, with `solid` only in the busy area
+  - App only, no public pages: `solid`
+  - Needs a library that exists only for React or Vue: use that framework
+  - Native mobile or desktop: ask
+  - New Solid code is 2.x while most examples are 1.x: read `node_modules/solid-js/skills/solid-2.0/SKILL.md` before writing it. An existing 1.x project stays on 1.x.
+  - Then load the rules with `--stack <name>` (see "Available Stacks").
 - **Platform**: web or native app. Several sections below are scoped to App UI
   (iOS/Android/React Native/Flutter) and do not apply to desktop-web work —
   safe areas, haptics, bottom nav and Dynamic Type are mobile-only concerns.
@@ -267,7 +273,7 @@ python3 {{SCRIPT_PATH}} "virtualized list" --stack react-native
 
 ### Available Stacks
 
-`react`, `nextjs`, `vue`, `svelte`, `astro`, `swiftui`, `react-native`, `flutter`, `nuxtjs`, `nuxt-ui`, `html-tailwind`, `shadcn`, `jetpack-compose`, `threejs`, `angular`, `laravel`, `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`, `pyside6-qss`
+`astro`, `solid`, `vanilla-js`, `react`, `nextjs`, `vue`, `svelte`, `swiftui`, `react-native`, `flutter`, `nuxtjs`, `nuxt-ui`, `html-tailwind`, `shadcn`, `jetpack-compose`, `threejs`, `angular`, `laravel`, `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`, `pyside6-qss`
 
 **JavaFX enterprise examples:**
 

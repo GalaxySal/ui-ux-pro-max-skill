@@ -6,6 +6,7 @@
 - Koyu tema yalnızca istenince veya konusu gerektirince gelir (DARK_OK).
 - İstatistik şeridi, süs numarası, gereksiz SSS, geçiş ve parıltı önerileri ayıklanır.
   Seçim ölçüme dayanır: Slop Bench, daily.dev, CC BY 4.0, github.com/dailydotdev/slop-bench
+- Orijinalde olmayan stack'ler (Solid 2, vanilla JavaScript) data/ozel/stacks/ içinden eklenir.
 - Mavi-mor ana renkli paletlerin yerini aynı ürünün data/ozel/paletler.csv satırı alır.
 
 UUPM_ORIJINAL=1 katmanı kapatır ve orijinal davranışı verir.
@@ -265,6 +266,22 @@ def _landing(rows):
             or "One brand color, used flat."
         out.append(r)
     return out
+
+
+# Stack adı -> (güncel sürüm, veride yazan sürüm, istekteki yazılışı)
+STACKS = {"solid": ((2,), "solid 2.0.x", r"solid(?:\.?js)?"),
+          "vanilla-js": (None, "vanilla-js current", None)}
+
+
+def add_stacks(config, versions, applicability, query_names):
+    """Fork'un stack'lerini orijinal tablolara ekler."""
+    if os.environ.get("UUPM_ORIJINAL") == "1":
+        return
+    for name, (version, applies, query_name) in STACKS.items():
+        config[name] = {"file": f"ozel/stacks/{name}.csv"}
+        applicability[name] = applies
+        if version:
+            versions[name], query_names[name] = version, query_name
 
 
 RULES = {"ui-reasoning.csv": _reasoning, "landing.csv": _landing,

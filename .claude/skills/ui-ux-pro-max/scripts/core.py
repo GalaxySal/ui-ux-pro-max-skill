@@ -208,6 +208,7 @@ _STACK_QUERY_NAMES = {
     "pyside6-qss": r"(?:pyside6|pyqt6|qfluentwidgets|qt\s*qml)",
 }
 
+ozel.add_stacks(STACK_CONFIG, STACK_CURRENT_VERSIONS, STACK_CURRENT_APPLICABILITY, _STACK_QUERY_NAMES)
 AVAILABLE_STACKS = list(STACK_CONFIG.keys())
 
 _INDEX_VERSION = 2

@@ -5,6 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 from unittest import mock
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -116,6 +117,31 @@ class OzelTest(unittest.TestCase):
         for name in ozel.RULES:
             before, after = self.table(name, "1")
             self.assertIs(before, after)
+
+    def test_own_stacks_are_added_and_disappear_in_original_mode(self):
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0"}):
+            config, versions, applies, names = {"react": {}}, {}, {}, {}
+            ozel.add_stacks(config, versions, applies, names)
+        self.assertEqual(set(config), {"react", *ozel.STACKS})
+        self.assertEqual(set(versions), set(names))
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "1"}):
+            config = {"react": {}}
+            ozel.add_stacks(config, {}, {}, {})
+        self.assertEqual(set(config), {"react"})
+
+    def test_own_stack_rows_are_complete_and_cite_official_docs(self):
+        hosts = {"solid": {"docs.solidjs.com", "docs.astro.build"}, "vanilla-js": {"developer.mozilla.org"}}
+        for name, (_, applies, _) in ozel.STACKS.items():
+            for r in ozel._rows(f"stacks/{name}.csv"):
+                with self.subTest(stack=name, row=r["No"]):
+                    self.assertTrue(all(r.values()))
+                    self.assertEqual(r["Applies To"], applies)
+                    self.assertIn(urlsplit(r["Docs URL"]).hostname, hosts[name])
+
+    def test_solid_examples_do_not_use_the_old_api(self):
+        old = r"solid-js/(?:web|store)|onMount|createResource|<Suspense|<ErrorBoundary|classList|splitProps|\.Provider|<Index"
+        for r in ozel._rows("stacks/solid.csv"):
+            self.assertNotRegex(r["Code Good"], old)
 
 
 if __name__ == "__main__":

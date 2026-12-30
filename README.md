@@ -1,6 +1,6 @@
 > **Bu bir türevdir.** [Next Level Builder](https://github.com/nextlevelbuilder)'ın [ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) projesinden türetildi. Araç, veri ve fikir onlarındır; beğendiysen orijinaline yıldız ver. Aynı MIT lisansıyla dağıtılır.
 >
-> **Farkı:** Türkçe harfleri eksik veya fazla kullanılmış yazı tiplerini önermez, 27 yeni yazı çifti ekler, mavi-mor 94 paletin yerine konusundan türeyen 24 palet kullanır. Cam, aurora ve benzeri yorgun stilleri yalnızca adıyla istenince, koyu temayı yalnızca gerekince önerir. Pano, giriş ekranı veya uygulama istenince tanıtım sayfası değil, ekran düzeni verir. Aramadan önce konuya özgü üç karar aldırır. Orijinal tablolar değişmedi; katman `src/ui-ux-pro-max/scripts/ozel.py` ve `src/ui-ux-pro-max/data/ozel/` içindedir. `UUPM_ORIJINAL=1` ortam değişkeni katmanı kapatır; orijinal testler de böyle çalıştırılır.
+> **Farkı:** Türkçe harfleri eksik veya fazla kullanılmış yazı tiplerini önermez, 27 yeni yazı çifti ekler, mavi-mor 94 paletin yerine konusundan türeyen 24 palet kullanır. Cam, aurora ve benzeri yorgun stilleri yalnızca adıyla istenince, koyu temayı yalnızca gerekince önerir. Pano, giriş ekranı veya uygulama istenince tanıtım sayfası değil, ekran düzeni verir. Aramadan önce konuya özgü üç karar aldırır. Stack belli değilse tek sayfaya vanilla JavaScript, içerik sitesine Astro, pano gibi yoğun alanlara Solid önerir; projede kullanılan ya da adı verilen stack (React, Next.js, Vue ve diğerleri) her zaman önce gelir. Solid 2 ve vanilla JavaScript için kendi rehberleri vardır. Orijinal tablolar değişmedi; katman `src/ui-ux-pro-max/scripts/ozel.py` ve `src/ui-ux-pro-max/data/ozel/` içindedir. `UUPM_ORIJINAL=1` ortam değişkeni katmanı kapatır; orijinal testler de böyle çalıştırılır.
 >
 > **Neden:** [Slop Bench](https://github.com/dailydotdev/slop-bench) (daily.dev, CC BY 4.0) ölçümünde orijinal araç, hiçbir şey kurmamaktan daha fazla yapay zekâ izi bıraktı. Buradaki stil kuralları o ölçümde artan izlere göre seçildi. Bu fork henüz aynı testten geçmedi.
 >
@@ -472,7 +472,7 @@ The skill provides stack-specific guidelines for:
 
 | Category | Stacks |
 |----------|--------|
-| **Web (HTML)** | HTML + Tailwind (default) |
+| **Web (HTML)** | HTML + Tailwind |
 | **React Ecosystem** | React, Next.js, shadcn/ui |
 | **Vue Ecosystem** | Vue, Nuxt.js, Nuxt UI |
 | **Angular** | Angular |
@@ -483,7 +483,7 @@ The skill provides stack-specific guidelines for:
 | **Android** | Jetpack Compose |
 | **Cross-Platform** | React Native, Flutter |
 
-Just mention your preferred stack in the prompt, or let it default to HTML + Tailwind.
+Just mention your preferred stack in the prompt. This fork also covers Solid 2 and vanilla JavaScript, and proposes a stack for new web projects when none is given.
 
 ## Examples
 
