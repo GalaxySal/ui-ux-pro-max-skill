@@ -23,7 +23,7 @@ Then search for colors, fonts and layout that serve those answers. When a result
 
 The tool gives every project different candidates on purpose, so always pass `-p "Project Name"`; the first is not the answer. Products of one type get the same palette, so take the main hue from the subject.
 
-**One signature.** One element from the subject does a job; the rest stays quiet. Write three ideas and drop the first: everyone gets that one. The tool names two sides to look from. The chosen one is the largest thing on the first screen, not a detail further down. What people ask most gets the most room, and a part with nothing to say gets no box. Ideas, undo and Turkish text: `references/craft.md`. When turning a product answers a question (sides, parts, colors, size), use real 3D: `references/3d.md`.
+**One signature.** One element from the subject does a job; the rest stays quiet. Look at two rivals, write three ideas and drop the first: everyone gets that one. The tool names two sides to look from. The chosen one is the largest thing on the first screen, not a detail further down. What people ask most gets the most room, and a part with nothing to say gets no box. Ideas, undo and Turkish text: `references/craft.md`. When turning a product answers a question (sides, parts, colors, size), use real 3D: `references/3d.md`.
 
 ## 2. Write DESIGN.md, then build from it
 
@@ -52,7 +52,7 @@ The project's own stack, or the one the user names, always wins; React, Next.js 
 - Glass, aurora, neumorphism, clay, bento and glow only when the user names them.
 - No colored stripe on a card's edge. No decorative gradient, on text least of all; a gradient that means something, such as a heat map or the sky, is fine.
 - No fake life: viewer counts, countdowns without a deadline, screenshots or phone mockups filled with invented data.
-- Leave scrolling and the mouse pointer alone. No fade-in on every section.
+- Leave scrolling and the mouse pointer alone. Content is readable at once; motion never hides it.
 - Platform systems are free at home. In an iOS, macOS, Windows or Android app, or when the user names Apple's guidelines, Fluent, Material or another design system, follow it fully, glass and system type included. Never bundle San Francisco or Segoe; give Material the product's own seed color. Ordinary websites do not wear a platform's look unless asked.
 - Number steps only when the order matters. No stat banner, FAQ accordion or pill badge that the brief did not ask for.
 - On screens people work with: a status never looks like a button, never covers content, and uses at most two signals. When an item is done, its wording, main action and place name the next step. Finished work never sits above work that is waiting. More: `references/craft.md`.

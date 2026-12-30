@@ -17,9 +17,9 @@ import sys
 from pathlib import Path
 
 TIRED = Path(__file__).resolve().parent.parent / "data" / "ozel" / "yorgun-fontlar.txt"
-SUFFIXES = {".html", ".htm", ".css", ".scss", ".less", ".astro", ".jsx", ".tsx", ".vue", ".svelte", ".js", ".ts", ".mjs", ".php"}
+SUFFIXES = {".html", ".htm", ".css", ".scss", ".less", ".astro", ".jsx", ".tsx", ".vue", ".svelte", ".js", ".ts", ".mjs", ".php", ".mdx"}
 SKIP = {"node_modules", "dist", "build", "out", "vendor", "coverage", "__pycache__", ".git", ".next", ".astro", ".nuxt", ".svelte-kit"}
-MARKUP = {".html", ".htm", ".astro", ".jsx", ".tsx", ".vue", ".svelte", ".php"}
+MARKUP = {".html", ".htm", ".astro", ".jsx", ".tsx", ".vue", ".svelte", ".php", ".mdx"}
 OK_MARK = re.compile(r"slop-ok:\s*\S")
 NEUTRAL = re.compile(r"\b(?:transparent|none|currentcolor|inherit|0)\b", re.I)
 HEX = re.compile(r"#[0-9a-f]{3,8}\b", re.I)
@@ -61,6 +61,12 @@ RULES = [(name, level, re.compile(pattern, re.I | re.S), message) for name, leve
     ("stock-photo", "LOOK", r"https?://(?:images\.unsplash\.com|images\.pexels\.com|cdn\.pixabay\.com)", "Stock photo. Prefer what only this owner can show."),
     ("moving-strip", "LOOK", r"<marquee\b|@keyframes\s+[\w-]*(?:marquee|ticker)|\banimate-marquee\b", "Moving text strip. Only for short live content that can be paused."),
     ("opening-screen", "LOOK", r"(?:id|class(?:Name)?)=[\"'][^\"']*\b(?:preloader|page-loader|loading-screen|splash-screen)\b", "Screen that hides the page while it loads."),
+    ("endless-video", "LOOK", r"<video\b(?=[^>]*\bautoplay)(?=[^>]*\bloop)(?![^>]*\bcontrols)[^>]*>",
+     "Video that plays forever without a stop button. Let people stop it, and do not start it under reduced motion."),
+    ("video-no-poster", "LOOK", r"<video\b(?=[^>]*\bautoplay)(?![^>]*\bposter)[^>]*>",
+     "Video without a poster: until it loads, light text on it stands on nothing. Give it a poster and the box a background color."),
+    ("changing-word", "LOOK", r"\b(?:typewriter|typed\.js|react-type-animation|TypeAnimation|FlipWords|WordRotate|(?:morph|rotat\w*|flip|cycl\w*|chang\w*)-(?:word|text)s?)\b",
+     "A word in the headline keeps changing. Nobody reads the whole list; write the sentence."),
     ("bento", "LOOK", r"class(?:Name)?=[\"'][^\"']*\bbento\b", "Bento grid. Do the pieces differ in size because their content does?"),
     ("ask-instead-of-undo", "LOOK", r"(?<![\w.])(?:window\.)?confirm\(", "Asks for confirmation. Prefer doing it with an undo, unless it cannot be undone."),
 )]
@@ -180,6 +186,39 @@ def _sameness(text):
 ICON_CARD = re.compile(r"(?:</svg>|<i\b[^>]*></i>|<[\w.]*Icon\b[^>]*/>|[\U0001F300-\U0001FAFF\u26A1\u2728])\s*(?:</(?:div|span)>\s*){0,2}<h[2-4]\b", re.I)
 
 
+PROP_CARD = re.compile(r"<(?:\w*(?:Card|Feature|Benefit|Tile)\w*)\b[^<>]*?\bicon=(?:[\"']([^\"']+)[\"']|\{\s*<?\s*([\w.]+))")
+
+
+def _prop_cards(text):
+    """Cards that get their icon from outside: icon="rocket", icon={<Lock />}."""
+    found = [(m.start(), m[1] or m[2]) for m in PROP_CARD.finditer(text)]
+    if len(found) < 3:
+        return None
+    if len({icon for _, icon in found}) == 1:
+        return found[0][0], f"All {len(found)} cards carry the same icon ({found[0][1]}), so it says nothing. Leave it out."
+    return found[0][0], "Equal cards with an icon each. Are these things really equal, and which one do people come for?"
+
+
+CSS_RULE = re.compile(r"([^{};]*)\{([^{}]*)")
+PASSING = re.compile(r"toast|tooltip|menu|dialog|modal|popover|dropdown|spinner|loader|ripple|ping|pulse|skeleton|::?(?:before|after|backdrop)", re.I)
+CONTENT = re.compile(r"(?<![\w-])h1\b|hero|title|headline|reveal|fade|animate|scroll|section|feature", re.I)
+
+
+def _hidden_until_motion(text):
+    """Content that is invisible until an animation or a script shows it."""
+    for m in CSS_RULE.finditer(text):
+        selector, body = m[1], m[2]
+        if not re.search(r"(?<![\w-])opacity\s*:\s*0(?![.\d])", body) or PASSING.search(selector) or re.search(r"(?:^|\s)(?:from|to|\d+%)\s*$", selector):
+            continue
+        if re.search(r"(?<![\w-])animation(?:-name)?\s*:", body) or CONTENT.search(selector) and re.search(r"(?<![\w-])(?:transform|translate)\s*:", body):
+            return m.start(1) + len(selector) - len(selector.lstrip())
+    m = re.search(r"\binitial=\{\{[^}]*\bopacity:\s*0(?![.\d])|\bdata-aos=", text)
+    return m.start() if m else None
+
+
+MOTION = re.compile(r"@keyframes\b|\bfrom\s+[\"'](?:framer-motion|motion/react|gsap|animejs)[\"']")
+
+
 def _icon_cards(text):
     places = [m.start() for m in ICON_CARD.finditer(text)]
     if len(places) >= 3 or any(re.search(r"\.map\((?:(?!\.map\().)*$", text[max(0, p - 500):p], re.S) for p in places):
@@ -222,8 +261,11 @@ def check_text(text, suffix, variables, tired):
         hit = judge(text)
         if hit:
             found.append((hit[0], name, "LOOK", hit[1]))
+    hidden = _hidden_until_motion(text)
+    if hidden is not None:
+        found.append((hidden, "hidden-until-motion", "LOOK", "Content stays invisible until it has moved in. Show it at once and let motion be extra."))
     if suffix in MARKUP:
-        hit = _icon_cards(text)
+        hit = _icon_cards(text) or _prop_cards(text)
         if hit:
             found.append((hit[0], "icon-cards", "LOOK", hit[1]))
         found += [(p, name, "LOOK", message) for p, name, message in _runs(text)]
@@ -254,13 +296,26 @@ def check(target):
     variables, tired, results = _variables(texts.values()), _tired(), []
     for path, text in texts.items():
         lines = text.split("\n")
-        seen = set()
+        seen, blocks = set(), {}
         for position, name, level, message in sorted(check_text(text, path.suffix.lower(), variables, tired)):
             line = text.count("\n", 0, max(position, 0)) + 1
             if (name, line) in seen or any(OK_MARK.search(lines[i]) for i in (line - 1, line - 2) if 0 <= i < len(lines)):
                 continue
             seen.add((name, line))
-            results.append({"level": level, "rule": name, "file": str(path), "line": line, "message": message})
+            result = {"level": level, "rule": name, "file": str(path), "line": line, "message": message}
+            if name in ("gradient", "glass"):  # Layers of one rule are one finding.
+                block = (name, max(text.rfind("{", 0, position), text.rfind("<", 0, position)))
+                if block in blocks:
+                    blocks[block]["layers"] = blocks[block].get("layers", 1) + 1
+                    continue
+                blocks[block] = result
+            results.append(result)
+    whole = "\n".join(texts.values())
+    first = next(((p, m) for p, t in texts.items() for m in [MOTION.search(t)] if m), None)
+    if first and not re.search(r"prefers-reduced-motion|useReducedMotion|reducedMotion|\bmotion-(?:reduce|safe):", whole):
+        path, m = first
+        results.append({"level": "FIX", "rule": "no-reduced-motion", "file": str(path), "line": texts[path].count("\n", 0, m.start()) + 1,
+                        "message": "The project moves things but never checks prefers-reduced-motion."})
     return len(texts), results
 
 

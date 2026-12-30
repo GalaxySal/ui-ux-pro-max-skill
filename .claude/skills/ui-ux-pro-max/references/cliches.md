@@ -25,6 +25,14 @@ For each visible choice ask: **would it survive if the business were swapped for
 | A window that opens by itself, on a timer or when leaving | Who asked for it? Put the offer where it helps, in the page. |
 | Stock people, handshakes, skylines | What can only this owner photograph? With no photo, show a table, a map, a drawing of the thing, or plain text, and list the missing photo in your message. |
 
+| Two rivals' first screens say the same as yours | What can only this one claim? Lead with that. |
+| Glossy blue waves, glass shapes, glowing landscapes behind the text | Does the picture show the subject, or only that there is a picture? |
+| "Excellence", "millions of users", "build the future" | Which number, name or fact would a rival not be able to write? |
+| A headline word that keeps changing | Which of these words is the reason people come? Write that one. |
+| Everything black and white to look serious | Where is the owner's own color? It belongs on the first screen. |
+
+**Look at two or three rivals before the signature.** Same subject, same first idea holds for real teams too: tools that run on every platform all open with a row of screens on a blue ground. If yours would stand unnoticed in that row, start from the difference.
+
 ## Only with a reason
 
 Write the reason in `DESIGN.md`. "It looks modern" is not one.
@@ -35,6 +43,7 @@ Write the reason in `DESIGN.md`. "It looks modern" is not one.
 - **Hairlines and outlined boxes:** they separate data, as in tables and forms. Space can do the rest.
 - **Moving text strip:** the content is live and short, such as departures. It can be paused and stands still under reduced motion.
 - **Opening screen that hides the page:** almost never. Show the content as it arrives.
+- **A ready theme:** fine for documentation, people know their way around it. Do not disguise it; give the first screen to the subject, and replace the theme's sample icons.
 - **Mono face for small labels:** the values are codes, times or measures that must line up.
 
 ## Before you call it finished

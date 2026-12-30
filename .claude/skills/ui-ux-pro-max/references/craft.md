@@ -34,6 +34,18 @@ Test: remove it. If the page still works the same, it was decoration.
 
 Never invent the facts these need. If they are missing, choose another idea.
 
+## Motion comes after reading
+
+- Text and pictures are readable the moment they arrive. Never start them at `opacity: 0` and wait for a script or a scroll; if it fails, the page is empty.
+- Once is enough: an opening move plays one time and rests. Anything longer than five seconds gets a stop button.
+- `prefers-reduced-motion` stops looping videos and scripts too, not only CSS.
+- Text on a video or photo: a poster, a background color in the same tone, and enough contrast on the brightest frame.
+- Nothing is laid over running text: no fade at the edge, no blur, no pattern strong enough to read.
+
+## Consent windows
+
+At most a quarter of the screen, and it does not cover the headline or the main action. Refusing is as easy as accepting: same place, same size, same contrast. Better still, set nothing that needs asking.
+
 ## Care while using it
 
 - **Undo instead of asking.** Do the action, show what happened, offer undo for a few seconds. Ask first only when it truly cannot be undone, such as a payment or a sent message.

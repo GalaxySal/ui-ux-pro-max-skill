@@ -263,6 +263,11 @@ class SlopCheckTest(unittest.TestCase):
             ("sameness", "LOOK"): "<style>" + ".a{border-radius:16px;box-shadow:0 4px 12px #0001}" * 5 + "</style>",
             ("centered", "LOOK"): "<style>section{padding:2rem;text-align:center}</style>",
             ("icon-cards", "LOOK"): "<div><svg></svg><h3>a</h3></div>" * 3,
+            ("endless-video", "LOOK"): "<video autoplay loop muted poster='a.webp' src='a.mp4'></video>",
+            ("video-no-poster", "LOOK"): "<video autoPlay muted controls src='a.mp4'></video>",
+            ("changing-word", "LOOK"): "<h1>Build <span class='morph-word'>web</span></h1>",
+            ("hidden-until-motion", "LOOK"): "<style>.hero h1{opacity:0;animation:up 1s forwards}</style>",
+            ("no-reduced-motion", "FIX"): "<style>@keyframes up{to{opacity:1}}</style>",
             ("3d-cliche", "LOOK"): "<script type=module>new THREE.TorusKnotGeometry(1, .3)</script>",
             ("3d-no-poster", "FIX"): "<model-viewer src='/a.glb' alt='a'></model-viewer>",
             ("3d-self-spin", "LOOK"): "<model-viewer src='/a.glb' poster='/a.webp' alt='a' auto-rotate></model-viewer>",
@@ -280,6 +285,27 @@ class SlopCheckTest(unittest.TestCase):
                 "<h1><span>Köşe</span> <span>Fırın</span></h1><table><tr><td>15</td><td>20</td><td>45</td></tr></table>"
                 "<ol><li>1</li><li>2</li><li>3</li></ol><p>90 TL</p></html>")
         self.assertEqual(self.rules(page), set())
+
+    def test_cards_with_icons_from_outside(self):
+        cards = "<WhyCard\n icon={<Lock />} title='a' /><WhyCard icon={<Heart />} title='b' /><WhyCard icon={<Blocks />} title='c' />"
+        self.assertIn(("icon-cards", "LOOK"), self.rules(cards, ".tsx"))
+        same = '<Card title="a" icon="rocket">x</Card>' * 4
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "index.mdx").write_text(same, encoding="utf-8")
+            self.assertIn("All 4 cards carry the same icon (rocket)", slop_check.check(folder)[1][0]["message"])
+        self.assertEqual(self.rules('<Card icon="rocket">x</Card>', ".tsx"), set())
+
+    def test_motion_that_does_not_hide_content_is_fine(self):
+        for text in ("<style>@media (prefers-reduced-motion:reduce){*{animation:none}}@keyframes a{from{opacity:0}to{opacity:1}}.toast{opacity:0;animation:a 1s}</style>",
+                     "<style>.menu{opacity:0;transform:translateY(4px)}</style>", "<style>h1{opacity:.9}</style>"):
+            with self.subTest(text=text):
+                self.assertEqual(self.rules(text), set())
+
+    def test_layers_of_one_rule_are_one_finding(self):
+        text = "<style>.a{background:\nlinear-gradient(#fff,#eee),\nlinear-gradient(#fff,#ddd)}\n.b{background:linear-gradient(#fff,#ccc)}</style>"
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "a.html").write_text(text, encoding="utf-8")
+            self.assertEqual([r.get("layers", 1) for r in slop_check.check(folder)[1]], [2, 1])
 
     def test_own_viewer_passes_its_own_check(self):
         viewer = slop_check.TIRED.parent / "3d" / "product-viewer.js"
