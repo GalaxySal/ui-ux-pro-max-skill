@@ -40,6 +40,12 @@ RULES = [(name, level, re.compile(pattern, re.I | re.S), message) for name, leve
     ("custom-cursor", "FIX", r"\bcursor\s*:\s*none\b|\bcursor-none\b", "Hidden or replaced mouse pointer."),
     ("scroll-hijack", "FIX", r"addEventListener\(\s*[\"'](?:wheel|mousewheel)[\"'](?:(?!addEventListener).){0,400}preventDefault|\bfrom\s+[\"'](?:lenis|locomotive-scroll|fullpage\.js)[\"']",
      "The page takes over scrolling."),
+    ("3d-cliche", "LOOK", r"\bTorusKnotGeometry\b|\biridescence\s*[:=]\s*(?:0?\.\d*[1-9]|[1-9])|<MeshDistortMaterial\b|<Sparkles\b|<Stars\b",
+     "Worn-out 3D look. Show the subject itself or leave 3D out."),
+    ("3d-no-poster", "FIX", r"<model-viewer\b(?![^>]*\bposter=)[^>]*>", "3D model without a poster image: the space stays empty while it loads."),
+    ("3d-self-spin", "LOOK", r"<model-viewer\b[^>]*\sauto-rotate\b|\bautoRotate\s*=\s*(?:true|\{true\})", "The model turns by itself. Let the visitor turn it."),
+    ("3d-foreign-model", "FIX", r"https?://[^\s\"'`]+\.(?:glb|gltf|hdr|exr)\b", "3D file on someone else's server. Host it with the project and note its license."),
+    ("3d-old-api", "FIX", r"\bnew\s+THREE\.Clock\(|\bPCFSoftShadowMap\b", "Deprecated in three.js: use Timer (r183) and PCFShadowMap (r186)."),
     ("ask-instead-of-undo", "LOOK", r"(?<![\w.])(?:window\.)?confirm\(", "Asks for confirmation. Prefer doing it with an undo, unless it cannot be undone."),
 )]
 STRIPE = re.compile(r"\bborder-(left|right|top|inline-start|inline-end|block-start)\s*:\s*([^;}{]+)", re.I)

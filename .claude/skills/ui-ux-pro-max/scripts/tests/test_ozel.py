@@ -136,7 +136,8 @@ class OzelTest(unittest.TestCase):
         self.assertEqual(set(config), {"react"})
 
     def test_own_stack_rows_are_complete_and_cite_official_docs(self):
-        hosts = {"solid": {"docs.solidjs.com", "docs.astro.build"}, "vanilla-js": {"developer.mozilla.org"}}
+        hosts = {"solid": {"docs.solidjs.com", "docs.astro.build"}, "vanilla-js": {"developer.mozilla.org"},
+                 "product-3d": {"threejs.org", "modelviewer.dev", "gltf-transform.dev", "www.w3.org"}}
         for name, (_, applies, _) in ozel.STACKS.items():
             for r in ozel._rows(f"stacks/{name}.csv"):
                 with self.subTest(stack=name, row=r["No"]):
@@ -247,6 +248,10 @@ class SlopCheckTest(unittest.TestCase):
             ("numbered-steps", "LOOK"): "<b>01</b><p>Seç</p><b>02</b><p>Öde</p><b>03</b><p>Al</p>",
             ("stat-row", "LOOK"): "<b>10K+</b><i>a</i><b>99%</b><i>b</i><b>24/7</b><i>c</i>",
             ("fake-liveness", "FIX"): "<p>Şu an 23 kişi bakıyor</p>",
+            ("3d-cliche", "LOOK"): "<script type=module>new THREE.TorusKnotGeometry(1, .3)</script>",
+            ("3d-no-poster", "FIX"): "<model-viewer src='/a.glb' alt='a'></model-viewer>",
+            ("3d-self-spin", "LOOK"): "<model-viewer src='/a.glb' poster='/a.webp' alt='a' auto-rotate></model-viewer>",
+            ("3d-foreign-model", "FIX"): "<script>loader.load('https://cdn.example.com/shoe.glb')</script>",
             ("scroll-hijack", "FIX"): "<script>addEventListener('wheel', e => { e.preventDefault() })</script>",
         }
         for expected, text in cases.items():
@@ -260,6 +265,10 @@ class SlopCheckTest(unittest.TestCase):
                 "<h1>Köşe Fırın</h1><table><tr><td>15</td><td>20</td><td>45</td></tr></table>"
                 "<ol><li>1</li><li>2</li><li>3</li></ol><p>90 TL</p></html>")
         self.assertEqual(self.rules(page), set())
+
+    def test_own_viewer_passes_its_own_check(self):
+        viewer = slop_check.TIRED.parent / "3d" / "product-viewer.js"
+        self.assertEqual(slop_check.check(viewer), (1, []))
 
     def test_a_reason_accepts_one_finding(self):
         text = "<style>\n/* slop-ok: ısı haritası ölçeği */\n.a{background:linear-gradient(#fff,#a00)}\n\n\n.b{background:linear-gradient(#fff,#eee)}</style>"

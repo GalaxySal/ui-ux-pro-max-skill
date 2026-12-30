@@ -316,7 +316,8 @@ def _landing(rows):
 
 # Stack adı -> (güncel sürüm, veride yazan sürüm, istekteki yazılışı)
 STACKS = {"solid": ((2,), "solid 2.0.x", r"solid(?:\.?js)?"),
-          "vanilla-js": (None, "vanilla-js current", None)}
+          "vanilla-js": (None, "vanilla-js current", None),
+          "product-3d": (None, "product-3d current", None)}
 
 
 def add_stacks(config, versions, applicability, query_names):

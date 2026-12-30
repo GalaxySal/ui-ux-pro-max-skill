@@ -24,6 +24,7 @@ Then search for colors, fonts and layout that serve those answers. The data is m
 - Leave scrolling and the mouse pointer alone. No fade-in on every section.
 - Underlined links, dense tables, visible borders and native controls are welcome when they help.
 - Give the page one element from the subject that does a job; keep the rest quiet. Prefer undo over asking for confirmation, and keep half-filled forms.
+- When turning a product answers a question (sides, parts, colors, size), show it in real 3D: search `--stack product-3d` and start from `data/ozel/3d/product-viewer.js`. Never invent the product, never spin a glass blob.
 - Before delivering, run `slop_check.py` (next to `search.py`) on the project folder. Remove every FIX; for each LOOK, remove it or write `slop-ok: <reason>` beside it in a comment.
 - Platform design systems are not a cliché at home. In an iOS, macOS, Windows or Android app, or when the user names Apple's guidelines, Fluent or Material, follow that system fully: its components, materials (Liquid Glass and Mica included) and system type. The bans on glass and common faces do not apply there. Take San Francisco and Segoe from the system, never as bundled files; give Material the product's own seed color instead of the default purple. Do not dress an ordinary website in a platform's look unless asked. The same goes for any other design system the user or project has chosen.
 - Number steps only when the order matters. No stat banner, FAQ accordion or pill badge that the brief did not ask for.
@@ -284,7 +285,7 @@ python3 {{SCRIPT_PATH}} "virtualized list" --stack react-native
 
 ### Available Stacks
 
-`astro`, `solid`, `vanilla-js`, `react`, `nextjs`, `vue`, `svelte`, `swiftui`, `react-native`, `flutter`, `nuxtjs`, `nuxt-ui`, `html-tailwind`, `shadcn`, `jetpack-compose`, `threejs`, `angular`, `laravel`, `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`, `pyside6-qss`
+`astro`, `solid`, `vanilla-js`, `react`, `nextjs`, `vue`, `svelte`, `swiftui`, `react-native`, `flutter`, `nuxtjs`, `nuxt-ui`, `html-tailwind`, `shadcn`, `jetpack-compose`, `threejs`, `product-3d`, `angular`, `laravel`, `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`, `pyside6-qss`
 
 **JavaFX enterprise examples:**
 
