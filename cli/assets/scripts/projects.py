@@ -1,19 +1,29 @@
 #!/usr/bin/env python3
-"""Remember the faces, main color and layout of past projects, so that the next one looks different.
+"""Remember the faces, main color, layout and dividers of past projects, so that the next one looks different.
 
-    python scripts/projects.py save DESIGN.md   # record a project and warn about look-alikes
+    python scripts/projects.py save DESIGN.md   # record a project and warn about look-alikes; again when the pages are built
     python scripts/projects.py list
     python scripts/projects.py forget "Project Name"
 
-Only the project name, faces, main color and first sentence of the Layout section are kept, in one file on this computer:
+Only the project name, faces, main color and first sentence of the Layout section, plus how
+the built pages separate things (lines, cards or space), are kept, in one file on this computer:
 ~/.ui-ux-pro-max/projects.json. UUPM_HISTORY=off turns it off; another value is used as the path.
 """
 import colorsys
+import csv
 import json
 import os
 import re
 import sys
 from pathlib import Path
+
+import slop_check
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+RECENT = 2  # How many earlier projects a habit is compared with.
+# Narrow faces whose name does not say so.
+NARROW = {"Francois One", "Oswald", "Anton", "Antonio", "Bebas Neue", "League Gothic", "Fjalla One", "Pathway Gothic One",
+          "Teko", "Khand", "Big Shoulders", "Big Shoulders Display", "Alumni Sans", "Six Caps", "Staatliches", "Archivo Narrow"}
 
 
 def store():
@@ -55,6 +65,61 @@ def read_design(text):
             "layout": re.split(r"(?<=[.!?])\s", layout[1].strip(" -*"))[0][:200] if layout else ""}
 
 
+def kind_of(face):
+    """serif, slab, sans, narrow or display; empty when the face is unknown."""
+    if face in NARROW or re.search(r"\b(?:Condensed|Narrow|Compressed)\b", face):
+        return "narrow"
+    try:
+        for line in (DATA / "ozel" / "yazi-havuzu.txt").read_text(encoding="utf-8").splitlines():
+            kind, _, rest = line.partition("|")
+            if rest.split("|")[0] == face and kind != "body":
+                return kind
+        with open(DATA / "google-fonts.csv", encoding="utf-8", newline="") as file:
+            for row in csv.DictReader(file):
+                if row["Family"] == face:
+                    look = f"{row['Category']} {row['Stroke']}".lower()
+                    return next((k for k in ("slab", "display", "sans", "serif") if k in look), "")
+    except (OSError, KeyError):
+        pass
+    return ""
+
+
+def dividers(folder):
+    """How the built pages separate things, measured from the code: lines, cards, space, or empty without pages."""
+    texts = [t for p, t in slop_check.project_files(folder).items() if p.suffix.lower() not in (".js", ".ts", ".mjs")]
+    if not texts:
+        return ""
+    text = "\n".join(texts)
+    lines = len(re.findall(r"\bborder-(?:top|bottom|block(?:-start|-end)?)\s*:\s*(?!0|none)[^;}]*\b(?:solid|dashed|dotted|double)|(?<![\w-])(?:border-[tby]|divide-y)(?![\w-])", text))
+    cards = len(re.findall(r"\{(?=[^{}]*border-radius\s*:\s*(?!0))(?=[^{}]*(?:box-shadow\s*:(?!\s*none)|border\s*:(?!\s*(?:0|none))))[^{}]*padding[^{}]*\}", text))
+    cards += len(re.findall(r"class(?:Name)?=[\"'](?=[^\"']*\brounded-(?:md|lg|xl|2xl|3xl))(?=[^\"']*\b(?:border|shadow))(?=[^\"']*\bp-\d)", text))
+    return "space" if max(lines, cards) < 2 else "lines" if lines >= cards else "cards"
+
+
+def recent(except_project=None):
+    """The latest other projects, newest first."""
+    return [e for k, e in reversed(load().items()) if k != _key(except_project or "")][:RECENT]
+
+
+def recent_kinds(except_project=None):
+    """Kinds of headline face in the latest other projects."""
+    return {kind_of(e["faces"][0]) for e in recent(except_project) if e.get("faces")} - {""}
+
+
+def habits(design):
+    """What this project shares with the latest ones without sharing a name: kind of headline face, dividers."""
+    notes = []
+    kind = kind_of(design["faces"][0])
+    same = [e["name"] for e in recent(design["name"]) if kind and e.get("faces") and kind_of(e["faces"][0]) == kind]
+    if same:
+        notes.append(f"{', '.join(same)} also has a {kind} headline face.")
+    way = design.get("dividers")
+    same = [e["name"] for e in recent(design["name"]) if way in ("lines", "cards") and e.get("dividers") == way]
+    if same:
+        notes.append(f"{', '.join(same)} also separates things with {way}.")
+    return notes
+
+
 def _hue(color):
     digits = color.lstrip("#")
     digits = "".join(c * 2 for c in digits) if len(digits) == 3 else digits[:6]
@@ -84,6 +149,7 @@ def save(design):
     if not path:
         return False
     data = load()
+    data.pop(_key(design["name"]), None)  # The newest project stands last.
     data[_key(design["name"])] = design
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -103,8 +169,11 @@ def main(argv):
         if not design["name"] or not design["faces"]:
             print("DESIGN.md needs `name` and at least one `fontFamily` in its front matter.", file=sys.stderr)
             return 1
+        design["dividers"] = dividers(Path(argv[1]).resolve().parent)
         for note in look_alikes(design):
             print(f"LOOK {note} Change it, unless the projects belong together.")
+        for note in habits(design):
+            print(f"LOOK {note} A habit, not a choice? Change it, or name the reason from the subject.")
         if design["layout"]:
             for entry in load().values():
                 if entry.get("layout") and _key(entry.get("name", "")) != _key(design["name"]):
@@ -116,6 +185,10 @@ def main(argv):
             print(f"{entry.get('name')}: {', '.join(entry.get('faces', []))} {entry.get('color', '')}".rstrip())
             if entry.get("layout"):
                 print(f"  layout: {entry['layout']}")
+            habit = [kind_of(entry["faces"][0]) + " headline"] if entry.get("faces") and kind_of(entry["faces"][0]) else []
+            habit += [f"separated by {entry['dividers']}"] if entry.get("dividers") else []
+            if habit:
+                print(f"  {', '.join(habit)}")
         return 0
     if len(argv) == 2 and argv[0] == "forget":
         data, path = load(), store()

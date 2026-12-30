@@ -313,6 +313,29 @@ class ProjectsTest(unittest.TestCase):
         self.assertEqual(projects.read_design(text)["layout"], "Bir çizelge sayfayı taşır.")
         self.assertEqual(projects.read_design(self.DESIGN.format("A", "#fff", "Aleo") + "\n## Layout\n\n## Components\n")["layout"], "")
 
+    def test_notices_habits_behind_different_names(self):
+        self.assertEqual([projects.kind_of(f) for f in ("Barlow Semi Condensed", "Francois One", "Vollkorn", "Roboto Slab", "Yok")],
+                         ["narrow", "narrow", "serif", "slab", ""])
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0", "UUPM_HISTORY": str(Path(folder) / "p.json")}):
+            pages = Path(folder) / "site"
+            pages.mkdir()
+            self.assertEqual(projects.dividers(pages), "")
+            (pages / "a.html").write_text("<style>li{border-top:2px solid #000}td{border-bottom:2px solid #000}</style>", encoding="utf-8")
+            self.assertEqual(projects.dividers(pages), "lines")
+            (pages / "a.html").write_text("<style>.a{border-radius:12px;border:1px solid #ccc;padding:9px}.b{border-radius:8px;box-shadow:0 1px 2px #000;padding:9px}</style>", encoding="utf-8")
+            self.assertEqual(projects.dividers(pages), "cards")
+            projects.save({"name": "A", "faces": ["Francois One"], "color": "", "dividers": "lines"})
+            new = {"name": "B", "faces": ["Barlow Semi Condensed"], "color": "", "dividers": "lines"}
+            self.assertEqual(len(projects.habits(new)), 2)
+            self.assertEqual(projects.look_alikes(new), [])
+            for n in range(12):
+                head = ozel.fresh_typography({}, "bakery website", f"Fırın {n}")["Heading Font"]
+                self.assertNotEqual(projects.kind_of(head), "narrow")
+            for n in range(projects.RECENT):  # Alışkanlık yalnızca son projelerle ölçülür.
+                projects.save({"name": f"S{n}", "faces": ["Vollkorn"], "color": "", "dividers": "space"})
+            self.assertEqual(projects.habits(new), [])
+
     def test_off_and_broken_files_are_harmless(self):
         self.assertFalse(projects.save({"name": "x", "faces": ["y"], "color": ""}))
         with tempfile.TemporaryDirectory() as folder:

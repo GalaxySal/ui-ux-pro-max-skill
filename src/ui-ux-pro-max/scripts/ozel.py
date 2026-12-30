@@ -386,6 +386,9 @@ def fresh_typography(row, query, project_name=None):
         asked = asked or "sans"  # Her gün çalışılan ekran okunaklı ve sade kalır.
     first = kinds.index(asked) if asked else seed[0] % len(kinds)
     order = kinds[first:] + kinds[:first]
+    if not asked:  # Son projelerin başlık türü sona kalır.
+        worn = projects.recent_kinds(project_name)
+        order.sort(key=lambda kind: kind in worn)
     heads = [(kind, *pool[kind][int.from_bytes(seed[2 + 2 * i:4 + 2 * i], "big") % len(pool[kind])])
              for i, kind in enumerate(order)]
     others = []

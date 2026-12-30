@@ -237,7 +237,8 @@ def check_text(text, suffix, variables, tired):
     return found
 
 
-def check(target):
+def project_files(target):
+    """Text of the finished files, without dependencies, builds and tests."""
     target = Path(target)
     if target.is_file():
         files = [target]
@@ -245,7 +246,11 @@ def check(target):
         files = sorted(Path(folder) / name for folder, folders, names in os.walk(target)
                        if not folders.__setitem__(slice(None), [f for f in folders if f not in SKIP and f[0] != "."])
                        for name in names if Path(name).suffix.lower() in SUFFIXES and not re.search(r"\.(?:min|test|spec)\.", name))
-    texts = {path: path.read_text(encoding="utf-8", errors="replace") for path in files if path.stat().st_size < 1_500_000}
+    return {path: path.read_text(encoding="utf-8", errors="replace") for path in files if path.stat().st_size < 1_500_000}
+
+
+def check(target):
+    texts = project_files(target)
     variables, tired, results = _variables(texts.values()), _tired(), []
     for path, text in texts.items():
         lines = text.split("\n")
@@ -277,6 +282,9 @@ def main():
         for r in sorted(results, key=lambda r: r["level"]):
             print(f"{r['level']:4} {r['file']}:{r['line']}  {r['rule']}: {r['message']}")
         print(f"{count} files, {fixes} to fix, {len(results) - fixes} to look at. Clean does not mean good: look at the screen too.")
+        design = Path(args.target) / "DESIGN.md"
+        if design.is_file():
+            print(f'Then compare with your earlier projects: python scripts/projects.py save "{design}"')
     return 1 if fixes or not count else 0
 
 
