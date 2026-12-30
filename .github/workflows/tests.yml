@@ -16,6 +16,7 @@ on:
       - 'cli/package.json'
       - 'gallery/**'
       - 'scripts/evaluate-relevance.py'
+      - 'scripts/fork-gate.py'
       - 'scripts/generate-catalog-summary.py'
       - 'scripts/refresh-google-fonts.py'
       - 'scripts/refresh-icon-catalog.py'
@@ -29,6 +30,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+
+# Orijinal testler orijinal davranışı ölçer. Fork katmanını verify:data içindeki test:fork denetler.
+env:
+  UUPM_ORIJINAL: '1'
 
 jobs:
   pytest:

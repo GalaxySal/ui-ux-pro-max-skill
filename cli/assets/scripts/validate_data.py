@@ -28,6 +28,7 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import parse_qs, quote_plus, urlsplit
 
+import ozel
 from core import (CSV_CONFIG, STACK_CONFIG, STACK_CURRENT_APPLICABILITY,
                   _STACK_COLS, DATA_DIR)
 from reasoning_contract import parse_decision_rules
@@ -663,8 +664,9 @@ def _check_catalog_summary(summary, licenses, phosphor, problems):
         "uxGuidelines": len(_read_rows(DATA_DIR / "ux-guidelines.csv")[1]),
         "motionPresets": len(_read_rows(DATA_DIR / "motion.csv")[1]),
         "chartTypes": len(_read_rows(DATA_DIR / "charts.csv")[1]),
-        "stacks": len(STACK_CONFIG),
-        "stackGuidelines": sum(len(_read_rows(DATA_DIR / config["file"])[1]) for config in STACK_CONFIG.values()),
+        "stacks": len(STACK_CONFIG.keys() - ozel.STACKS.keys()),
+        "stackGuidelines": sum(len(_read_rows(DATA_DIR / config["file"])[1])
+                               for stack, config in STACK_CONFIG.items() if stack not in ozel.STACKS),
     }
     for key, value in expected.items():
         if counts.get(key) != value:

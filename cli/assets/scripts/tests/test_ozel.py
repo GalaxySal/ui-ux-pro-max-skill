@@ -159,6 +159,30 @@ class OzelTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "1"}):
             self.assertIs(ozel.fresh_typography(start, "bakery website", "x"), start)
 
+    def test_refusing_light_means_dark(self):
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0"}):
+            for query in ("developer tool without light mode", "açık tema istemiyorum"):
+                self.assertEqual(ozel.requested_styles(query), ["Dark Mode (OLED)"])
+                self.assertFalse(ozel.prefer_light("Developer Tool / IDE", False, query))
+
+    def test_places_where_people_read_get_calm_headings(self):
+        calm = {name for name, _ in ozel._pool()["sans"]}
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0"}):
+            for i in range(40):
+                self.assertIn(ozel.fresh_typography({}, "patient portal", f"p{i}")["Heading Font"], calm)
+
+    def test_missing_layer_data_falls_back_to_the_original(self):
+        rows = [{"Product Type": "x", "Primary": "#0000FF"}]
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0"}), \
+                mock.patch.object(ozel, "DIR", ROOT / "data" / "yok"):
+            self.assertIs(ozel.apply(ROOT / "data" / "colors.csv", rows), rows)
+
+    def test_everyday_and_brand_faces_are_banned(self):
+        tired = ozel._names("yorgun-fontlar.txt")
+        for name in ("Inter", "Geist", "Roboto", "Roboto Flex", "Samsung Sans", "SF Pro", "Google Sans"):
+            self.assertIn(name, tired)
+            self.assertFalse(ozel.font_ok(name))
+
     def test_jetbrains_mono_stays_available_for_code(self):
         self.assertTrue(ozel.font_ok("JetBrains Mono"))
         self.assertNotIn("JetBrains Mono", [f for faces in ozel._pool().values() for f, _ in faces])
@@ -171,8 +195,9 @@ class OzelTest(unittest.TestCase):
                 self.assertLessEqual(set(weights.split(";")), styles[family], (kind, family))
 
     def test_skill_stays_short_and_its_references_exist(self):
-        skill = next((p / ".claude/skills/ui-ux-pro-max" for p in Path(__file__).resolve().parents
-                      if (p / ".claude/skills/ui-ux-pro-max/SKILL.md").is_file()), None)
+        # Parça parça yazılır: CI bu dosyada sabit kurulum yolu aramasın.
+        home = Path(".claude") / "skills" / "ui-ux-pro-max"
+        skill = next((p / home for p in Path(__file__).resolve().parents if (p / home / "SKILL.md").is_file()), None)
         if skill is None:
             self.skipTest("depo dışında çalışıyor")
         text = (skill / "SKILL.md").read_text(encoding="utf-8")

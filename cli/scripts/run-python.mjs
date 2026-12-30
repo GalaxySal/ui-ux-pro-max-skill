@@ -8,7 +8,9 @@ const args = process.argv.slice(2);
 
 const result = spawnSync(cmd, args, {
   stdio: 'inherit',
-  cwd: process.cwd()
+  cwd: process.cwd(),
+  // Orijinal denetimler orijinal davranışı ölçer; fork katmanını scripts/fork-gate.py denetler.
+  env: { UUPM_ORIJINAL: '1', ...process.env }
 });
 
 if (result.error) {

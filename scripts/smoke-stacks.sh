@@ -15,6 +15,9 @@
 
 set -euo pipefail
 
+# The fork layer adds its own stacks; scripts/fork-gate.py checks those.
+export UUPM_ORIJINAL="${UUPM_ORIJINAL:-1}"
+
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCRIPTS_DIR="$REPO_ROOT/src/ui-ux-pro-max/scripts"
 SEARCH="$SCRIPTS_DIR/search.py"

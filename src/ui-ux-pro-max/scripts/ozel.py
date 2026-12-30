@@ -29,6 +29,7 @@ OTHER_SCRIPTS = ("Noto Serif JP", "Noto Sans JP", "Noto Sans KR", "Noto Serif TC
 
 # Stil adı -> istekte geçerse stili serbest bırakan sözler. "glasses shop" cam efekti istemez.
 _GLASS = r"glass ?morph|glassy|frosted|glass (?:ui|effect|style|look|cards?|panels?)|cam efekt|buzlu cam"
+_NO_LIGHT = r"\b(?:without|no|avoid|not)\b[^,.]{0,12}\blight\b|açık (?:tema|mod) (?:olmasın|istemiyorum)"
 RESTRICTED = {
     "Glassmorphism": _GLASS,
     "Liquid Glass": r"liquid glass|sıvı cam",
@@ -42,7 +43,8 @@ RESTRICTED = {
     "AI-Native UI": r"ai[- ]native",
     "Bento Box Grid": r"bento",
     "Spatial UI (VisionOS)": r"spatial|vision ?os",
-    "Dark Mode (OLED)": r"dark|oled|night mode|midnight|koyu|karanlık",
+    "Cyberpunk UI": r"cyber ?punk|siber ?punk|neon",
+    "Dark Mode (OLED)": rf"dark|oled|night mode|midnight|koyu|karanlık|{_NO_LIGHT}",
 }
 # Karanlıkta kullanılan veya görüntünün öne çıkması gereken ürünler.
 DARK_OK = frozenset((
@@ -130,6 +132,8 @@ def style_ok(row, query):
 def requested_styles(query):
     if os.environ.get("UUPM_ORIJINAL") == "1":
         return []
+    if re.search(_NO_LIGHT, query or "", re.I):
+        return ["Dark Mode (OLED)"]
     return [s for s in ("Liquid Glass", *RESTRICTED) if s != "Dark Mode (OLED)" and style_requested(s, query)][:1]
 
 
@@ -141,7 +145,7 @@ def style_filter(domain, query, other=None):
 
 
 def prefer_light(category, wants_dark, query=""):
-    no_light = re.search(r"\b(?:without|no|avoid|not)\b[^,.]{0,12}\blight\b", query, re.I)
+    no_light = re.search(_NO_LIGHT, query or "", re.I)
     return not wants_dark and not no_light and category not in DARK_OK and os.environ.get("UUPM_ORIJINAL") != "1"
 
 
@@ -292,6 +296,10 @@ _KINDS = (("slab", r"\bslab\b"), ("narrow", r"\b(?:condensed|narrow)\b|\bdar (?:
 _KEEP_FONTS = re.compile(r"\b(?:mono|monospace|terminal|typewriter|pixel|8-?bit|gothic|blackletter|handwrit\w*|dyslexi\w*"
                          r"|low vision|kids?|child\w*|daktilo|piksel|gotik|el yazısı|çocuk\w*|disleksi)\b", re.I)
 
+# Bilgi aranan ve form doldurulan yerlerde başlık da sakin ve okunaklı kalır.
+_READ_FIRST = re.compile(r"\b(?:portal|docs?|documentation|status page|patient|health\w*|medical|clinic|hospital|government"
+                         r"|municipal\w*|tax|insurance|bank\w*|belge\w*|hasta\w*|sağlık|klinik|belediye|devlet|vergi|sigorta|banka\w*)\b", re.I)
+
 
 @lru_cache(maxsize=1)
 def _pool():
@@ -319,7 +327,7 @@ def fresh_typography(row, query, project_name=None):
     pool, bodies = _pool(), _pool()["body"]
     kinds = [k for k in pool if k != "body"]
     asked = next((k for k, words in _KINDS if re.search(words, query, re.I)), None)
-    if screen_pattern(query):
+    if screen_pattern(query) or _READ_FIRST.search(query):
         asked = asked or "sans"  # Her gün çalışılan ekran okunaklı ve sade kalır.
     first = kinds.index(asked) if asked else seed[0] % len(kinds)
     order = kinds[first:] + kinds[:first]
@@ -356,6 +364,6 @@ def apply(filepath, rows):
     """`filepath` tablosunun özelleştirilmiş satırları."""
     path = Path(filepath)
     rule = RULES.get(path.name)
-    if not rule or not rows or path.parent != DIR.parent or os.environ.get("UUPM_ORIJINAL") == "1":
+    if not rule or not rows or path.parent != DIR.parent or not DIR.is_dir() or os.environ.get("UUPM_ORIJINAL") == "1":
         return rows
     return rule(rows)

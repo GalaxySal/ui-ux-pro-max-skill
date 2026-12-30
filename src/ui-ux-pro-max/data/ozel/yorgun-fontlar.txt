@@ -64,3 +64,20 @@ IBM Plex Serif|2|yaygın model varsayılanı
 Nunito Sans|1|Nunito'nun kardeşi
 Varela Round|1|"sevimli" kestirmesi
 Merriweather|1|varsayılan serif
+Roboto Flex|1|Roboto'nun kardeşi
+Roboto Condensed|1|Roboto'nun kardeşi
+Roboto Slab|1|Roboto'nun kardeşi
+Roboto Serif|1|Roboto'nun kardeşi
+Roboto Mono|1|Roboto'nun kardeşi
+Samsung Sans|1|marka yazısı: o markanın kimliğini taşır, çoğu lisansla da kapalı
+SamsungOne|1|marka yazısı: o markanın kimliğini taşır, çoğu lisansla da kapalı
+Samsung Sharp Sans|1|marka yazısı: o markanın kimliğini taşır, çoğu lisansla da kapalı
+One UI Sans|1|marka yazısı: o markanın kimliğini taşır, çoğu lisansla da kapalı
+Google Sans|1|marka yazısı: o markanın kimliğini taşır, çoğu lisansla da kapalı
+Google Sans Flex|1|marka yazısı: o markanın kimliğini taşır, çoğu lisansla da kapalı
+Google Sans Text|1|marka yazısı: o markanın kimliğini taşır, çoğu lisansla da kapalı
+Google Sans Code|1|marka yazısı: o markanın kimliğini taşır, çoğu lisansla da kapalı
+Product Sans|1|marka yazısı: o markanın kimliğini taşır, çoğu lisansla da kapalı
+SF Pro|1|marka yazısı: o markanın kimliğini taşır, çoğu lisansla da kapalı
+SF Pro Display|1|marka yazısı: o markanın kimliğini taşır, çoğu lisansla da kapalı
+SF Pro Text|1|marka yazısı: o markanın kimliğini taşır, çoğu lisansla da kapalı
