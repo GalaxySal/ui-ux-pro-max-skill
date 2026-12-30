@@ -21,6 +21,8 @@ Then search for colors, fonts and layout that serve those answers. The data is m
 
 **Fonts.** Do not pick a face because the trade usually has one: a serif for books, a warm slab for coffee, mono for tech. Look at letters that already exist around the subject, such as a crate stencil, a shop sign, a ticket or a form, and choose or replace by that. The tool gives every project different candidates on purpose, so always pass `-p "Project Name"`; the first one is not the answer. Products of one type get the same palette, so take the main hue from the subject, not from the table.
 
+JetBrains Mono and similar code faces are right for code, terminals and developer tools, above all on Linux, where they are the everyday choice. They are wrong only as decoration, such as small labels on an ordinary site. A face the user or the project already uses is never replaced because it is on a list, ours or another skill's; note it in `DESIGN.md` as a deliberate choice.
+
 ## 2. Write DESIGN.md, then build from it
 
 For a new project, write `DESIGN.md` in the project root before any page code. Keep it to about one screen: front matter with `name`, `colors`, `typography`, `rounded`, `spacing`; then short sections in this order, leaving out any that say nothing: Overview (the three answers), Colors, Typography, Layout, Components, Do's and Don'ts. Give each value a reason that comes from the subject. Never copy the `DESIGN.md` of another brand.

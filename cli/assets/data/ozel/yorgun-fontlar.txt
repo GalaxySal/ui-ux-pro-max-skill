@@ -24,7 +24,7 @@ Space Mono|2|"teknik" kostümü
 Geist|2|create-next-app ve v0
 Geist Sans|2|create-next-app ve v0
 Geist Mono|2|create-next-app ve v0
-JetBrains Mono|2|küçük etiket kostümü
+# JetBrains Mono burada yok: kod, terminal ve Linux masaüstünde yerleşik bir araçtır, süs etiketinde kullanılmaz.
 Instrument Serif|2|eğik tek kelime vurgusu
 Instrument Sans|2|Instrument Serif'in eşi
 Fraunces|2|krem zemin takımı

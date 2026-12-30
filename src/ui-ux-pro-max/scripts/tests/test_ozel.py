@@ -159,6 +159,10 @@ class OzelTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "1"}):
             self.assertIs(ozel.fresh_typography(start, "bakery website", "x"), start)
 
+    def test_jetbrains_mono_stays_available_for_code(self):
+        self.assertTrue(ozel.font_ok("JetBrains Mono"))
+        self.assertNotIn("JetBrains Mono", [f for faces in ozel._pool().values() for f, _ in faces])
+
     def test_pool_weights_exist_on_google_fonts(self):
         with open(ROOT / "data" / "google-fonts.csv", encoding="utf-8", newline="") as f:
             styles = {r["Family"]: {s.strip() for s in r["Styles"].split("|")} for r in csv.DictReader(f)}
