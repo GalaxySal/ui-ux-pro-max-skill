@@ -18,6 +18,7 @@ Then search for colors, fonts and layout that serve those answers. The data is m
 - Never invent testimonials, logos, user counts or stats. Leave the section out instead.
 - Light by default. Go dark only when the brief asks for it or the product is used in the dark or to view images.
 - Blue, indigo or violet is the main color only when the subject or brand calls for it. "It looks trustworthy" is not a reason.
+- **The swap test:** a choice that would suit any other business is filler, and the opposite of a cliché is one too. Let the subject decide. No equal icon cards, colored word in a headline, centered everything, spaced small capitals, emoji icons, self-moving slides, self-opening windows or stock people; cream with serif and terracotta is worn out as well.
 - Glass, aurora, neumorphism, clay, bento and glow only when the user names them.
 - No colored stripe on a card's edge. No decorative gradient, on text least of all; a gradient that means something, such as a heat map or the sky, is fine.
 - No fake life: viewer counts, countdowns without a deadline, screenshots or phone mockups filled with invented data.

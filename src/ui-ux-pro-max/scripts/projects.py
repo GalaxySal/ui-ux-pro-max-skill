@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Remember the faces and main color of past projects, so that the next one looks different.
+"""Remember the faces, main color and layout of past projects, so that the next one looks different.
 
     python scripts/projects.py save DESIGN.md   # record a project and warn about look-alikes
     python scripts/projects.py list
     python scripts/projects.py forget "Project Name"
 
-Only the project name, faces and main color are kept, in one file on this computer:
+Only the project name, faces, main color and first sentence of the Layout section are kept, in one file on this computer:
 ~/.ui-ux-pro-max/projects.json. UUPM_HISTORY=off turns it off; another value is used as the path.
 """
 import colorsys
@@ -44,13 +44,15 @@ def used_faces(except_project=None):
 
 def read_design(text):
     """Name, faces and main color from the front matter of a DESIGN.md."""
+    layout = re.search(r"^##\s*(?:Layout|Yerleşim|Düzen)\b[^\n]*\n+(?!#)(.+)", text, re.M | re.I)
     front = re.match(r"\ufeff?---\s*\n(.*?)\n---", text, re.S)
     front = front[1] if front else text
     value = lambda key: re.search(rf"^\s*{key}\s*:\s*[\"']?([^\"'\n#]+|#[0-9a-fA-F]{{3,8}})", front, re.M)
     name, main = value("name"), value("primary")
     faces = [f.split(",")[0].strip(" \"'") for f in re.findall(r"^\s*fontFamily\s*:\s*(.+)$", front, re.M)]
     return {"name": name[1].strip() if name else "", "faces": list(dict.fromkeys(f for f in faces if f)),
-            "color": main[1].strip() if main and main[1].startswith("#") else ""}
+            "color": main[1].strip() if main and main[1].startswith("#") else "",
+            "layout": re.split(r"(?<=[.!?])\s", layout[1].strip(" -*"))[0][:200] if layout else ""}
 
 
 def _hue(color):
@@ -103,11 +105,17 @@ def main(argv):
             return 1
         for note in look_alikes(design):
             print(f"LOOK {note} Change it, unless the projects belong together.")
+        if design["layout"]:
+            for entry in load().values():
+                if entry.get("layout") and _key(entry.get("name", "")) != _key(design["name"]):
+                    print(f"Earlier layout, {entry['name']}: {entry['layout']}")
         print(f"Saved {design['name']}." if save(design) else "History is off, nothing saved.")
         return 0
     if argv == ["list"]:
         for entry in load().values():
             print(f"{entry.get('name')}: {', '.join(entry.get('faces', []))} {entry.get('color', '')}".rstrip())
+            if entry.get("layout"):
+                print(f"  layout: {entry['layout']}")
         return 0
     if len(argv) == 2 and argv[0] == "forget":
         data, path = load(), store()

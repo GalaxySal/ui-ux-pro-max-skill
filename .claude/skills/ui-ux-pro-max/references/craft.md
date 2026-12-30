@@ -28,6 +28,12 @@ Never invent the facts these need. If they are missing, choose another idea.
 - **Errors keep the input,** say what to do, and stand next to the field.
 - **Slow connection:** the page's space is reserved, text comes first, a second tap does not send twice.
 
+## Screens people work with
+
+- What people look for most is a list or a figure, not a sentence.
+- A state change does not resize a row or move the control under the pointer; the item may leave for its next list.
+- If everything is red, nothing is urgent.
+
 ## Written language
 
 Check the rules of the language the page is in, not of English. For Turkish:

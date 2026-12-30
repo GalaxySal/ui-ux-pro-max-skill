@@ -248,6 +248,21 @@ class SlopCheckTest(unittest.TestCase):
             ("numbered-steps", "LOOK"): "<b>01</b><p>Seç</p><b>02</b><p>Öde</p><b>03</b><p>Al</p>",
             ("stat-row", "LOOK"): "<b>10K+</b><i>a</i><b>99%</b><i>b</i><b>24/7</b><i>c</i>",
             ("fake-liveness", "FIX"): "<p>Şu an 23 kişi bakıyor</p>",
+            ("spaced-caps", "LOOK"): "<style>.k{text-transform:uppercase;letter-spacing:.12em}</style>",
+            ("accent-word", "LOOK"): "<h1>Daha <span class=a>hızlı</span> büyü</h1>",
+            ("emoji-icon", "FIX"): "<h3>🚀 Hızlı</h3>",
+            ("ai-icon", "LOOK"): "<script>import { Zap, Leaf } from 'lucide-react'</script>",
+            ("auto-carousel", "FIX"): "<script>new Swiper('.s', { autoplay: { delay: 3000 } })</script>",
+            ("self-opening-window", "FIX"): "<script>setTimeout(() => dialog.showModal(), 5000)</script>",
+            ("placeholder-image", "FIX"): "<img src='https://picsum.photos/200'>",
+            ("stock-photo", "LOOK"): "<img src='https://images.unsplash.com/photo-1'>",
+            ("moving-strip", "LOOK"): "<style>@keyframes marquee{to{translate:-50%}}</style>",
+            ("opening-screen", "LOOK"): "<div class='preloader'></div>",
+            ("bento", "LOOK"): "<div class='bento'></div>",
+            ("worn-palette", "LOOK"): "<style>:root{--a:#c2562f}body{background:#faf5ec}</style>",
+            ("sameness", "LOOK"): "<style>" + ".a{border-radius:16px;box-shadow:0 4px 12px #0001}" * 5 + "</style>",
+            ("centered", "LOOK"): "<style>section{padding:2rem;text-align:center}</style>",
+            ("icon-cards", "LOOK"): "<div><svg></svg><h3>a</h3></div>" * 3,
             ("3d-cliche", "LOOK"): "<script type=module>new THREE.TorusKnotGeometry(1, .3)</script>",
             ("3d-no-poster", "FIX"): "<model-viewer src='/a.glb' alt='a'></model-viewer>",
             ("3d-self-spin", "LOOK"): "<model-viewer src='/a.glb' poster='/a.webp' alt='a' auto-rotate></model-viewer>",
@@ -262,7 +277,7 @@ class SlopCheckTest(unittest.TestCase):
         page = ("<html lang='tr'><style>body{background:#f7faf3;color:#1b2a1f;font-family:Overpass,sans-serif}"
                 "tr{border-bottom:1px solid #ccc}.a{border-left:1px solid #ddd}a{text-decoration:underline}"
                 "pre{font-family:'JetBrains Mono',monospace}.c{box-shadow:0 2px 6px rgba(0,0,0,.2)}</style>"
-                "<h1>Köşe Fırın</h1><table><tr><td>15</td><td>20</td><td>45</td></tr></table>"
+                "<h1><span>Köşe</span> <span>Fırın</span></h1><table><tr><td>15</td><td>20</td><td>45</td></tr></table>"
                 "<ol><li>1</li><li>2</li><li>3</li></ol><p>90 TL</p></html>")
         self.assertEqual(self.rules(page), set())
 
@@ -284,7 +299,7 @@ class ProjectsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0", "UUPM_HISTORY": str(Path(folder) / "alt" / "p.json")}):
             first = projects.read_design(self.DESIGN.format("Köşe Fırın", "#A81E17", "Rokkitt"))
-            self.assertEqual(first, {"name": "Köşe Fırın", "faces": ["Rokkitt", "Mukta"], "color": "#A81E17"})
+            self.assertEqual(first, {"name": "Köşe Fırın", "faces": ["Rokkitt", "Mukta"], "color": "#A81E17", "layout": ""})
             self.assertTrue(projects.save(first))
             self.assertEqual(projects.look_alikes(first), [])
             self.assertEqual(len(projects.look_alikes(projects.read_design(self.DESIGN.format("B", "#B3261E", "Aleo")))), 1)
@@ -292,6 +307,11 @@ class ProjectsTest(unittest.TestCase):
             taken = ozel.fresh_typography({}, "bakery website", "Fırın 1")["Heading Font"]
             projects.save({"name": "Eski", "faces": [taken], "color": ""})
             self.assertNotEqual(ozel.fresh_typography({}, "bakery website", "Fırın 1")["Heading Font"], taken)
+
+    def test_keeps_the_first_layout_sentence(self):
+        text = self.DESIGN.format("A", "#A81E17", "Aleo") + "\n## Layout\n\nBir çizelge sayfayı taşır. Kalanı yanında.\n\n## Components\n"
+        self.assertEqual(projects.read_design(text)["layout"], "Bir çizelge sayfayı taşır.")
+        self.assertEqual(projects.read_design(self.DESIGN.format("A", "#fff", "Aleo") + "\n## Layout\n\n## Components\n")["layout"], "")
 
     def test_off_and_broken_files_are_harmless(self):
         self.assertFalse(projects.save({"name": "x", "faces": ["y"], "color": ""}))

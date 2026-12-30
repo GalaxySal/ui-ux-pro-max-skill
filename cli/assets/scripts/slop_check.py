@@ -46,6 +46,22 @@ RULES = [(name, level, re.compile(pattern, re.I | re.S), message) for name, leve
     ("3d-self-spin", "LOOK", r"<model-viewer\b[^>]*\sauto-rotate\b|\bautoRotate\s*=\s*(?:true|\{true\})", "The model turns by itself. Let the visitor turn it."),
     ("3d-foreign-model", "FIX", r"https?://[^\s\"'`]+\.(?:glb|gltf|hdr|exr)\b", "3D file on someone else's server. Host it with the project and note its license."),
     ("3d-old-api", "FIX", r"\bnew\s+THREE\.Clock\(|\bPCFSoftShadowMap\b", "Deprecated in three.js: use Timer (r183) and PCFShadowMap (r186)."),
+    ("spaced-caps", "LOOK", r"\{(?=[^{}]*text-transform\s*:\s*uppercase)(?=[^{}]*letter-spacing\s*:\s*(?!-|0[;\s}]|normal))[^{}]*\}|class(?:Name)?=[\"'](?=[^\"']*\buppercase\b)(?=[^\"']*\btracking-(?:wide|\[))[^\"']*",
+     "Spaced small capitals. Does the label say anything the layout does not?"),
+    ("accent-word", "LOOK", r"<h1\b[^>]*>\s*[^<\s][^<]*<(?:span|em|i|mark|strong)\b|<h1\b[^>]*>\s*<(?:span|em|i|mark|strong)\b[^>]*>[^<]*</\w+>\s*[^<\s.,!?][^<]*</h1>",
+     "Part of the headline is styled differently. Let the sentence do it, unless it is a title or a term."),
+    ("emoji-icon", "FIX", r"<(?:h[1-4]|button|dt)\b[^>]*>\s*(?:<(?:span|i|div)\b[^>]*>\s*)?[\U0001F300-\U0001FAFF\u26A1\u2728]", "Emoji used as an icon."),
+    ("ai-icon", "LOOK", r"\bimport\s*\{[^}]*\b(?:Sparkles?|Zap|Brain\w*|Rocket|Wand\w*)\b[^}]*\}\s*from\s*[\"'][^\"']*(?:lucide|heroicons|tabler|phosphor|react-icons)",
+     "Sparkles, lightning, brain or rocket icon. Show the real thing or use words."),
+    ("auto-carousel", "FIX", r"\bautoplay\s*:\s*(?:true|\{)|\bdata-bs-ride=|setInterval\(\s*(?:\(\)\s*=>\s*)?\{?\s*(?:next|show|go(?:To)?|change)_?(?:Next)?Slide\b",
+     "Slides that change by themselves. Show the most important one, or let people move them."),
+    ("self-opening-window", "FIX", r"setTimeout\((?:(?!setTimeout|\n\s*\n).){0,160}?(?:\.showModal\(|(?:open|show|set)\w*(?:Modal|Popup|Dialog|Newsletter)\w*\()|addEventListener\(\s*[\"']mouseleave[\"'](?:(?!addEventListener).){0,200}?(?:\.showModal\(|(?:open|show|set)\w*(?:Modal|Popup|Newsletter))",
+     "A window that opens by itself."),
+    ("placeholder-image", "FIX", r"https?://(?:picsum\.photos|placehold\.co|via\.placeholder\.com|placekitten\.com|i\.pravatar\.cc)", "Placeholder image."),
+    ("stock-photo", "LOOK", r"https?://(?:images\.unsplash\.com|images\.pexels\.com|cdn\.pixabay\.com)", "Stock photo. Prefer what only this owner can show."),
+    ("moving-strip", "LOOK", r"<marquee\b|@keyframes\s+[\w-]*(?:marquee|ticker)|\banimate-marquee\b", "Moving text strip. Only for short live content that can be paused."),
+    ("opening-screen", "LOOK", r"(?:id|class(?:Name)?)=[\"'][^\"']*\b(?:preloader|page-loader|loading-screen|splash-screen)\b", "Screen that hides the page while it loads."),
+    ("bento", "LOOK", r"class(?:Name)?=[\"'][^\"']*\bbento\b", "Bento grid. Do the pieces differ in size because their content does?"),
     ("ask-instead-of-undo", "LOOK", r"(?<![\w.])(?:window\.)?confirm\(", "Asks for confirmation. Prefer doing it with an undo, unless it cannot be undone."),
 )]
 STRIPE = re.compile(r"\bborder-(left|right|top|inline-start|inline-end|block-start)\s*:\s*([^;}{]+)", re.I)
@@ -55,7 +71,7 @@ FAMILY = re.compile(r"font-family\s*:\s*([^;}{]+)|fonts\.googleapis\.com/css2?\?
 TEXT = re.compile(r">([^<>{}]{1,40})<")
 STEP = re.compile(r"^(?:adım|step)?\s*0?(\d)\s*[.)]?$", re.I)
 FIGURE = re.compile(r"^[+~%$€₺]?\s?\d[\d.,]*\s?(?:[%+xkmb]|bin|mn|milyon|sn|ms|/7|/24)?\+?$", re.I)
-ROOT_BACK = re.compile(r"(?:^|[}\s,;>])(?:html|body|:root)\b[^{}]*\{([^{}]*)\}", re.I)
+ROOT_BACK = re.compile(r"(?<![\w.#-])(?:html|body|:root)\b[^{}]*\{([^{}]*)\}", re.I)
 
 
 def _rgb(text):
@@ -132,6 +148,55 @@ def _runs(text):
             break
 
 
+def _colors(text, variables):
+    for m in HEX.finditer(_resolve(text, variables)):
+        yield colorsys.rgb_to_hls(*_rgb(m[0]))
+
+
+def _worn_palettes(text, variables):
+    """Cream with terracotta, and near-black with one acid color, judged from the page background."""
+    for m in ROOT_BACK.finditer(text):
+        back = re.search(r"(?:^|;|\s)background(?:-color)?\s*:\s*([^;]+)", m[1])
+        rgb = _rgb(_resolve(back[1], variables)) if back else None
+        if not rgb:
+            continue
+        colors = [(h * 360, l, s) for h, l, s in _colors(text, variables)]
+        if rgb[0] >= rgb[1] > rgb[2] and rgb[0] > .92 and .03 < rgb[0] - rgb[2] < .16 \
+                and any(6 <= h <= 24 and .35 < l < .66 and s > .4 for h, l, s in colors):
+            return m.start(1), "Cream with terracotta. Which colors are physically there in this subject?"
+        if max(rgb) < .12 and any(62 <= h <= 95 and l > .4 and s > .75 for h, l, s in colors):
+            return m.start(1), "Near-black with one acid color. Which colors are physically there in this subject?"
+    return None
+
+
+def _sameness(text):
+    radii = re.findall(r"border-radius\s*:\s*([^;}{]+)", text)
+    shadows = re.findall(r"box-shadow\s*:\s*([^;}{]+)", text)
+    if len(radii) >= 5 and len({r.strip() for r in radii}) == 1 and len(shadows) >= 3 and len({s.strip() for s in shadows}) == 1:
+        return text.index("border-radius"), "One radius and one shadow on everything. What is pressed, what only groups, what truly floats?"
+    return None
+
+
+ICON_CARD = re.compile(r"(?:</svg>|<i\b[^>]*></i>|<[\w.]*Icon\b[^>]*/>|[\U0001F300-\U0001FAFF\u26A1\u2728])\s*(?:</(?:div|span)>\s*){0,2}<h[2-4]\b", re.I)
+
+
+def _icon_cards(text):
+    places = [m.start() for m in ICON_CARD.finditer(text)]
+    if len(places) >= 3 or any(re.search(r"\.map\((?:(?!\.map\().)*$", text[max(0, p - 500):p], re.S) for p in places):
+        return places[0], "Equal cards with an icon on top. Are these things really equal, and which one do people come for?"
+    return None
+
+
+def _centered(text):
+    whole = re.search(r"(?:^|[}\s,;>])(?:body|main|section)\s*\{[^{}]*text-align\s*:\s*center", text, re.I)
+    if whole:
+        return whole.start(), "The whole page is centered. Where does the eye land when someone looks for one fact?"
+    places = [m.start() for m in re.finditer(r"text-align\s*:\s*center|\btext-center\b", text)]
+    if len(places) >= 6:
+        return places[0], "Almost everything is centered. Where does the eye land when someone looks for one fact?"
+    return None
+
+
 def check_text(text, suffix, variables, tired):
     found = [(m.start(), name, level, message) for name, level, pattern, message in RULES for m in pattern.finditer(text)]
     found += [(p, "edge-stripe", level, "Colored stripe on one edge. Show the difference with place, title or background.")
@@ -153,7 +218,14 @@ def check_text(text, suffix, variables, tired):
             if rgb and max(rgb) < .2:
                 found.append((m.start(1), "always-dark", "LOOK", "Always dark. Needs a reason: used in the dark, or images come first."))
                 break
+    for name, judge in (("worn-palette", lambda t: _worn_palettes(t, variables)), ("sameness", _sameness), ("centered", _centered)):
+        hit = judge(text)
+        if hit:
+            found.append((hit[0], name, "LOOK", hit[1]))
     if suffix in MARKUP:
+        hit = _icon_cards(text)
+        if hit:
+            found.append((hit[0], "icon-cards", "LOOK", hit[1]))
         found += [(p, name, "LOOK", message) for p, name, message in _runs(text)]
         if len(re.findall(r"<details\b", text, re.I)) >= 3 and re.search(r"sık(?:ça)? sorulan|\bfaq\b|frequently asked", text, re.I):
             found.append((text.lower().find("<details"), "faq", "LOOK", "FAQ accordion. Did the brief ask for it?"))
@@ -171,8 +243,8 @@ def check(target):
         files = [target]
     else:
         files = sorted(Path(folder) / name for folder, folders, names in os.walk(target)
-                       if not folders.__setitem__(slice(None), [f for f in folders if f not in SKIP])
-                       for name in names if Path(name).suffix.lower() in SUFFIXES and ".min." not in name)
+                       if not folders.__setitem__(slice(None), [f for f in folders if f not in SKIP and f[0] != "."])
+                       for name in names if Path(name).suffix.lower() in SUFFIXES and not re.search(r"\.(?:min|test|spec)\.", name))
     texts = {path: path.read_text(encoding="utf-8", errors="replace") for path in files if path.stat().st_size < 1_500_000}
     variables, tired, results = _variables(texts.values()), _tired(), []
     for path, text in texts.items():
