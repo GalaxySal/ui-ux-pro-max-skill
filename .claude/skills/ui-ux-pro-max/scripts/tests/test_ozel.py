@@ -183,6 +183,21 @@ class OzelTest(unittest.TestCase):
             self.assertIn(name, tired)
             self.assertFalse(ozel.font_ok(name))
 
+    def test_platform_systems_are_free_at_home_only(self):
+        cases = {"habit tracker SwiftUI": ("apple", True), "iPhone budget app": ("apple", False),
+                 "settings app WinUI": ("fluent", True), "Windows 11 file manager": ("fluent", False),
+                 "Android app Material Design": ("material", True), "admin panel Material UI": ("material", True),
+                 "iOS game landing page": None, "apple orchard website": None, "construction materials shop": None,
+                 "fluent spanish course": None, "window cleaning company": None}
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0"}):
+            for query, expected in cases.items():
+                with self.subTest(query=query):
+                    self.assertEqual(ozel.platform(query), expected)
+            self.assertEqual(ozel.fresh_typography({}, "habit tracker SwiftUI", "x")["Heading Font"], "system-ui")
+        with open(ROOT / "data" / "styles.csv", encoding="utf-8", newline="") as f:
+            active = {r["Style Category"] for r in csv.DictReader(f) if r["Status"] == "active"}
+        self.assertLessEqual({p[0] for p in ozel.PLATFORMS.values()}, active)
+
     def test_jetbrains_mono_stays_available_for_code(self):
         self.assertTrue(ozel.font_ok("JetBrains Mono"))
         self.assertNotIn("JetBrains Mono", [f for faces in ozel._pool().values() for f, _ in faces])

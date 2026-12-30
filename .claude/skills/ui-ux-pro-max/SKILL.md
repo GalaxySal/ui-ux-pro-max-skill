@@ -48,6 +48,7 @@ The project's own stack, or the one the user names, always wins; React, Next.js 
 - Light by default. Go dark only when the brief asks for it or the product is used in the dark or to view images.
 - Blue, indigo or violet is the main color only when the subject or brand calls for it. "It looks trustworthy" is not a reason.
 - Glass, aurora, neumorphism, clay, bento and glow only when the user names them.
+- Platform design systems are not a cliché at home. In an iOS, macOS, Windows or Android app, or when the user names Apple's guidelines, Fluent or Material, follow that system fully: its components, materials (Liquid Glass and Mica included) and system type. The bans on glass and common faces do not apply there. Take San Francisco and Segoe from the system, never as bundled files; give Material the product's own seed color instead of the default purple. Do not dress an ordinary website in a platform's look unless asked. The same goes for any other design system the user or project has chosen.
 - Number steps only when the order matters. No stat banner, FAQ accordion or pill badge that the brief did not ask for.
 - On screens people work with: a status never looks like a button, never covers content, and uses at most two signals. When an item is done, its wording, main action and place name the next step. A state change does not resize a row or move the control under the pointer; the item may leave for its next list. Finished work never sits above work that is waiting.
 - What people look for most is a list or a figure, not a sentence.

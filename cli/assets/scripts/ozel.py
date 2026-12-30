@@ -3,6 +3,7 @@
 
 - Türkçe harfleri eksik veya fazla kullanılmış yazı tipleri elenir, data/ozel/yazi-ciftleri.csv eklenir.
 - Tasarım sistemi sabit bir yazı çifti vermez: proje adına göre data/ozel/yazi-havuzu.txt içinden değişen adaylar gelir.
+- Platform tasarım dilleri (Apple, Fluent, Material) kendi uygulamasında veya adıyla istenince serbesttir.
 - Yorgun stiller (cam, aurora, neumorfizm...) yalnızca istekte adı geçerse önerilir.
 - Koyu tema yalnızca istenince veya konusu gerektirince gelir (DARK_OK).
 - İstatistik şeridi, süs numarası, gereksiz SSS, geçiş ve parıltı önerileri ayıklanır.
@@ -129,9 +130,45 @@ def style_ok(row, query):
     return style not in RESTRICTED or style_requested(style, query)
 
 
+# Platformun kendi tasarım dili kendi evinde klişe değildir.
+# Ad -> (stil, sistemi adıyla çağıran sözler, yalnızca uygulamada sayılan sözler, yazı, yazının notu)
+PLATFORMS = {
+    "apple": ("Apple Native Experience",
+              r"\b(?:swiftui|uikit|appkit|cupertino|apple (?:hig|native|design|human interface)|human interface guidelines)\b",
+              r"\b(?:ios|ipados|macos|watchos|tvos|visionos|iphone|ipad)\b", "system-ui",
+              "San Francisco through the platform's system font; do not bundle or download the files"),
+    "fluent": ("Fluent 2", r"\b(?:fluent (?:2|ui|design|system)|winui|mica|acrylic material)\b",
+               r"\bwindows (?:1[01]|app|desktop|native)\b", "Segoe UI Variable",
+               "Comes with Windows 11; elsewhere fall back to the platform's own font, do not ship the file"),
+    "material": ("Material 3 Expressive (Mobile)",
+                 r"\b(?:material (?:design|3|you|ui|expressive)|m3 expressive|mui|jetpack compose|wear os)\b",
+                 r"\bandroid\b", "Roboto Flex",
+                 "Material default. Generate the color roles from the product's own seed color, not the baseline purple"),
+}
+
+
+def platform(query):
+    """(ad, sistem adıyla mı istendi) veya `None`. Tanıtım sitesi, uygulaması iOS için olsa da platform sayılmaz."""
+    query = query or ""
+    if os.environ.get("UUPM_ORIJINAL") == "1":
+        return None
+    site = bool(_LANDING.search(strip_not_landing(query)))
+    for name, (_, named, native, *_rest) in PLATFORMS.items():
+        if re.search(named, query, re.I) and not (site and name == "apple"):
+            return name, True
+    if not site:
+        for name, (_, _named, native, *_rest) in PLATFORMS.items():
+            if re.search(native, query, re.I):
+                return name, False
+    return None
+
+
 def requested_styles(query):
     if os.environ.get("UUPM_ORIJINAL") == "1":
         return []
+    found = platform(query)
+    if found and found[1]:
+        return [PLATFORMS[found[0]][0]]
     if re.search(_NO_LIGHT, query or "", re.I):
         return ["Dark Mode (OLED)"]
     return [s for s in ("Liquid Glass", *RESTRICTED) if s != "Dark Mode (OLED)" and style_requested(s, query)][:1]
@@ -323,6 +360,17 @@ def fresh_typography(row, query, project_name=None):
     if (os.environ.get("UUPM_ORIJINAL") == "1" or _KEEP_FONTS.search(query)
             or row.get("Heading Font") in OTHER_SCRIPTS):
         return row
+    found = platform(query)
+    if found:
+        face, note = PLATFORMS[found[0]][3:]
+        url = "https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@400;500;700&display=swap" if found[0] == "material" else ""
+        return {
+            "Font Pairing Name": f"{face} (platform)", "Category": "platform system font",
+            "Heading Font": face, "Body Font": face, "Mood/Style Keywords": note,
+            "Best For": "Apps that follow the platform's own design system",
+            "Google Fonts URL": url, "CSS Import": f"@import url('{url}');" if url else "",
+            "Tailwind Config": f"fontFamily: {{ heading: ['{face}', 'system-ui', 'sans-serif'], body: ['{face}', 'system-ui', 'sans-serif'] }}",
+        }
     seed = hashlib.sha256((project_name or query).strip().casefold().encode("utf-8")).digest()
     pool, bodies = _pool(), _pool()["body"]
     kinds = [k for k in pool if k != "body"]
