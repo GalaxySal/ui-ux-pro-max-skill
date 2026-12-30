@@ -6,7 +6,7 @@
     python scripts/projects.py forget "Project Name"
 
 Only the project name, faces, main color and first sentence of the Layout section, plus how
-the built pages separate things (lines, cards or space), are kept, in one file on this computer:
+the built pages look (lines, cards or space; ground; picture or not), are kept, in one file on this computer:
 ~/.ui-ux-pro-max/projects.json. UUPM_HISTORY=off turns it off; another value is used as the path.
 """
 import colorsys
@@ -96,6 +96,25 @@ def dividers(folder):
     return "space" if max(lines, cards) < 2 else "lines" if lines >= cards else "cards"
 
 
+def skeleton(folder):
+    """Ground of the built pages (pale, dark or color) and whether they show any picture."""
+    texts = {p: t for p, t in slop_check.project_files(folder).items()}
+    pages = "\n".join(t for p, t in texts.items() if p.suffix.lower() in slop_check.MARKUP)
+    if not pages:
+        return {}
+    whole = "\n".join(texts.values())
+    back = [m[1] for m in slop_check.ROOT_BACK.finditer(whole)]
+    back = [b[1] for b in (re.search(r"(?:^|;|\s)background(?:-color)?\s*:\s*([^;]+)", rule) for rule in back) if b]
+    rgb = slop_check._rgb(slop_check._resolve(back[0], slop_check._variables(texts.values()))) if back else (1, 1, 1)
+    if not rgb:
+        ground = ""
+    else:
+        light, spread = sum(rgb) / 3, max(rgb) - min(rgb)
+        ground = "dark" if light < .25 else "pale" if light > .84 and spread < .16 else "color"
+    picture = bool(re.search(r"<(?:img|picture|canvas|video|model-viewer|Image)\b|<svg\b(?=[^>]*viewBox)|background(?:-image)?\s*:[^;}]*url\(", whole))
+    return {"ground": ground, "picture": picture}
+
+
 def recent(except_project=None):
     """The latest other projects, newest first."""
     return [e for k, e in reversed(load().items()) if k != _key(except_project or "")][:RECENT]
@@ -117,6 +136,10 @@ def habits(design):
     same = [e["name"] for e in recent(design["name"]) if way in ("lines", "cards") and e.get("dividers") == way]
     if same:
         notes.append(f"{', '.join(same)} also separates things with {way}.")
+    plain = lambda entry: entry.get("ground") == "pale" and entry.get("picture") is False
+    same = [e["name"] for e in recent(design["name"]) if plain(e)]
+    if same and plain(design):
+        notes.append(f"{', '.join(same)} is also text on a pale ground without any picture. Is the signature large enough to be seen?")
     return notes
 
 
@@ -170,6 +193,7 @@ def main(argv):
             print("DESIGN.md needs `name` and at least one `fontFamily` in its front matter.", file=sys.stderr)
             return 1
         design["dividers"] = dividers(Path(argv[1]).resolve().parent)
+        design.update(skeleton(Path(argv[1]).resolve().parent))
         for note in look_alikes(design):
             print(f"LOOK {note} Change it, unless the projects belong together.")
         for note in habits(design):

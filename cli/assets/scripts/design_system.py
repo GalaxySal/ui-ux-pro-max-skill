@@ -941,6 +941,7 @@ class DesignSystemGenerator:
                 "category": best_typography.get("Category", ""),
             },
             "key_effects": combined_effects,
+            **ozel.signature(query, project_name),
             "anti_patterns": _filter_anti_patterns_for_mode(
                 reasoning.get("anti_patterns", ""), color_mode, explicit_light=explicit_light
             ),
@@ -1170,6 +1171,10 @@ def format_ascii_box(design_system: dict) -> str:
         lines.append(ansi_ljust(f"│     CSS Import: {typography.get('css_import', '')[:67]}...", BOX_WIDTH) + "│")
 
     # Key Effects section
+    if design_system.get("signature"):
+        lines.append(section_header("SIGNATURE", BOX_WIDTH))
+        add_wrapped(design_system["signature"])
+
     if effects:
         lines.append(section_header("KEY EFFECTS", BOX_WIDTH))
         add_wrapped(effects)
@@ -1292,6 +1297,11 @@ def format_markdown(design_system: dict) -> str:
     lines.append("")
 
     # Key Effects section
+    if design_system.get("signature"):
+        lines.append("### Signature")
+        lines.append(design_system["signature"])
+        lines.append("")
+
     if effects:
         lines.append("### Key Effects")
         lines.append(f"{effects}")

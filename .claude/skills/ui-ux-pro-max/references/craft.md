@@ -12,6 +12,19 @@ One element comes from the subject and does something useful. Everything else st
 
 Test: remove it. If the page still works the same, it was decoration.
 
+**The first idea belongs to everyone.** Asked about a game with cars, every model thinks of a road; about prices, a bill; about a month, a calendar leaf. A receipt, ticket, map, folder, noticeboard or calendar may be right, but only when the second and third idea were worse. Look for those in another part of the subject, not in another object for the same thought.
+
+**It has to be seen.** On the first screen, squint: the signature is what remains. A thin line, a small label or an idea explained only in `DESIGN.md` is not a signature.
+
+## Weight and room
+
+- The question most people come with gets the most room and the largest type. If every section has the same shape and size, nobody decided what matters.
+- Leave out the empty half. When there is no rumor, no opponent or no price, write one line or nothing; do not fill a box with "unknown".
+- A label repeated on every row belongs in one heading.
+- A list opens in the order of the question in the title: a page that asks what it costs starts sorted by cost, and large differences look large.
+- On a wide screen use the width. A narrow text column with an empty right half is a phone page that was not finished.
+- Long details open on request; the answer stays visible.
+
 ## Real scale, real time, own order
 
 - **Scale:** things that differ in size are drawn in their real proportion to each other. A loaf is bigger than a bun.

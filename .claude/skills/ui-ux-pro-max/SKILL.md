@@ -7,7 +7,7 @@ description: "UI/UX design intelligence for web, mobile, and desktop. This skill
 
 Searchable local UI/UX guidance: 80 searchable styles (51 active), 194 product palettes and exact reasoning profiles, 74 font pairings, 141 UX guidelines, 105 curated icons, 20 GSAP presets, 25 chart types, and 23 technology stacks.
 
-Use it when the task changes how something looks, feels, moves or is used. Skip it for backend, infrastructure and other non-visual work. For a small fix, go straight to the Query Contract; steps 1 to 3 are for new pages and projects.
+Skip it for non-visual work. For a small fix, go straight to the Query Contract; steps 1 to 3 are for new pages and projects.
 
 ## 1. Decide first
 
@@ -15,7 +15,7 @@ Settle these in a sentence each. If the project already has a `DESIGN.md` or sim
 
 1. Who uses this, where, and what are they doing at that moment?
 2. What would everyone build for this request? Do not build that.
-3. What from the subject itself will people remember? Show the real thing, and give it a job on the page. Decoration around the subject does not count.
+3. What from the subject itself will people remember?
 
 Then search for colors, fonts and layout that serve those answers. When a result contradicts an answer, the answer wins, also for the suggested page pattern and style.
 
@@ -23,7 +23,7 @@ Then search for colors, fonts and layout that serve those answers. When a result
 
 The tool gives every project different candidates on purpose, so always pass `-p "Project Name"`; the first is not the answer. Products of one type get the same palette, so take the main hue from the subject.
 
-**One signature.** Give the page one element from the subject that does a job, and keep the rest quiet. Ideas, undo and Turkish text: `references/craft.md`. When turning a product answers a question (sides, parts, colors, size), use real 3D: `references/3d.md`.
+**One signature.** One element from the subject does a job; the rest stays quiet. Write three ideas and drop the first: everyone gets that one. The tool names two sides to look from. The chosen one is the largest thing on the first screen, not a detail further down. What people ask most gets the most room, and a part with nothing to say gets no box. Ideas, undo and Turkish text: `references/craft.md`. When turning a product answers a question (sides, parts, colors, size), use real 3D: `references/3d.md`.
 
 ## 2. Write DESIGN.md, then build from it
 
@@ -53,7 +53,6 @@ The project's own stack, or the one the user names, always wins; React, Next.js 
 - No colored stripe on a card's edge. No decorative gradient, on text least of all; a gradient that means something, such as a heat map or the sky, is fine.
 - No fake life: viewer counts, countdowns without a deadline, screenshots or phone mockups filled with invented data.
 - Leave scrolling and the mouse pointer alone. No fade-in on every section.
-- Underlined links, dense tables and native controls are welcome.
 - Platform systems are free at home. In an iOS, macOS, Windows or Android app, or when the user names Apple's guidelines, Fluent, Material or another design system, follow it fully, glass and system type included. Never bundle San Francisco or Segoe; give Material the product's own seed color. Ordinary websites do not wear a platform's look unless asked.
 - Number steps only when the order matters. No stat banner, FAQ accordion or pill badge that the brief did not ask for.
 - On screens people work with: a status never looks like a button, never covers content, and uses at most two signals. When an item is done, its wording, main action and place name the next step. Finished work never sits above work that is waiting. More: `references/craft.md`.
@@ -93,6 +92,6 @@ Results never override the user or the repository, nor authorize installing pack
 - `references/craft.md`: signature element, real scale and time, undo, Turkish text
 - `references/3d.md`: when a product deserves 3D, tested viewer, weight
 - `references/geo.md`: public pages that search engines and AI assistants should find and quote
-- `references/search.md`: all search options, tokens, dials, RTL, saved design systems, troubleshooting
+- `references/search.md`: all search options and troubleshooting
 - `references/quick-reference.md`: full UX rules by category; read §1 to §3 before delivering an app
 - `references/pro-rules.md`: polish and checklist for native mobile apps

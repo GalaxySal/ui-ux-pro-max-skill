@@ -336,6 +336,30 @@ class ProjectsTest(unittest.TestCase):
                 projects.save({"name": f"S{n}", "faces": ["Vollkorn"], "color": "", "dividers": "space"})
             self.assertEqual(projects.habits(new), [])
 
+    def test_sees_the_same_skeleton(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0", "UUPM_HISTORY": str(Path(folder) / "p.json")}):
+            pages = Path(folder) / "site"
+            pages.mkdir()
+            page = pages / "a.html"
+            self.assertEqual(projects.skeleton(pages), {})
+            page.write_text("<style>:root{--g:#edf3ec}body{background:var(--g)}</style><p>x</p>", encoding="utf-8")
+            pale = projects.skeleton(pages)
+            self.assertEqual(pale, {"ground": "pale", "picture": False})
+            page.write_text("<style>body{background:#f6b3c6}</style><canvas></canvas>", encoding="utf-8")
+            self.assertEqual(projects.skeleton(pages), {"ground": "color", "picture": True})
+            projects.save({"name": "A", "faces": ["Aleo"], "color": "", **pale})
+            self.assertEqual(len(projects.habits({"name": "B", "faces": ["Vollkorn"], "color": "", **pale})), 1)
+            self.assertEqual(projects.habits({"name": "B", "faces": ["Vollkorn"], "color": "", "ground": "color", "picture": False}), [])
+
+    def test_signature_starts_from_a_different_side(self):
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0"}):
+            texts = {ozel.signature("museum", f"Proje {n}")["signature"] for n in range(30)}
+            self.assertGreater(len(texts), 20)
+            self.assertEqual(ozel.signature("museum", "A"), ozel.signature("shop", "a "))
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "1"}):
+            self.assertEqual(ozel.signature("museum", "A"), {})
+
     def test_off_and_broken_files_are_harmless(self):
         self.assertFalse(projects.save({"name": "x", "faces": ["y"], "color": ""}))
         with tempfile.TemporaryDirectory() as folder:

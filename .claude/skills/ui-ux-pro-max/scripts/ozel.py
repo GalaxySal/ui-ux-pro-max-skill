@@ -354,6 +354,29 @@ def _pool():
     return pool
 
 
+# İmza için bakış yerleri. Aynı konu herkese aynı ilk fikri verir (oyun -> yol, fiyat -> hesap fişi, ay -> takvim);
+# proje adı farklı bir yerden başlatır. Hazır fikir değil, konuya sorulacak sorulardır.
+ANGLES = (
+    "what a hand does with it", "the tool someone who works there reaches for first", "the mistake people make most",
+    "what it looks like cut open or taken apart", "the marks it leaves behind", "how it changes with age or use",
+    "the smallest thing anyone counts in it", "the first question asked at the counter", "what an expert checks before trusting it",
+    "how it is packed, carried or stored", "what is agreed and what is still argued about", "what happens before anyone arrives",
+    "two things people always put side by side", "what limits it: weight, heat, time, room or law",
+    "who else is involved without being seen", "the moment it goes from not ready to ready",
+)
+
+
+def signature(query, project_name=None):
+    """İmza aramaya başlanacak iki yer; aynı proje hep aynısını alır."""
+    if os.environ.get("UUPM_ORIJINAL") == "1":
+        return {}
+    seed = hashlib.sha256(("imza " + (project_name or query or "").strip().casefold()).encode("utf-8")).digest()
+    first = seed[0] % len(ANGLES)
+    second = (first + 1 + seed[1] % (len(ANGLES) - 1)) % len(ANGLES)
+    return {"signature": f"Look at the subject from two sides: {ANGLES[first]}; {ANGLES[second]}. "
+                         "Write three ideas and leave out the one that came first. Show the chosen one large on the first screen."}
+
+
 def fresh_typography(row, query, project_name=None):
     """Sabit çift yerine her projeye farklı adaylar; aynı proje hep aynısını alır.
 
