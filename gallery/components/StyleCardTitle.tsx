@@ -19,7 +19,7 @@ export function StyleCardTitle({ name, onOpen }: StyleCardTitleProps) {
         type="button"
         aria-haspopup="dialog"
         onClick={onOpen}
-        className="text-left rounded focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+        className="text-left rounded-sm focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
       >
         {name}
       </button>

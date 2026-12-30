@@ -111,7 +111,7 @@ export function FilterBar({
           Era
         </span>
         <select
-          className="min-h-11 w-64 max-w-full rounded-lg border border-gray-400 bg-white px-3 text-sm text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:focus-visible:outline-blue-400"
+          className="min-h-11 w-64 max-w-full rounded-lg border border-gray-400 bg-white px-3 text-sm text-gray-900 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-gray-500 dark:bg-gray-900 dark:text-gray-100 dark:focus-visible:outline-blue-400"
           value={filters.era}
           onChange={(event) => onChange({ ...filters, era: event.target.value })}
         >

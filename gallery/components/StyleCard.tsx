@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { StyleData } from "@/lib/types";
 import { hasTextSelectionIn, isNestedControlClick } from "@/lib/nestedControl";
 import { StyleCardTitle } from "./StyleCardTitle";
@@ -16,10 +17,10 @@ interface StyleCardProps {
   onSelect?: (style: StyleData) => void;
 }
 
-export function StyleCard({ style, onSelect }: StyleCardProps) {
+export const StyleCard = memo(function StyleCard({ style, onSelect }: StyleCardProps) {
   return (
     <div
-      className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden hover:shadow-lg dark:hover:shadow-gray-900/50 transition-shadow cursor-pointer"
+      className="[content-visibility:auto] [contain-intrinsic-size:auto_470px] bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden hover:shadow-lg dark:hover:shadow-gray-900/50 transition-shadow cursor-pointer"
       onClick={(e) => {
         if (isNestedControlClick(e.target, e.currentTarget)) return;
         if (hasTextSelectionIn(window.getSelection(), e.currentTarget)) return;
@@ -120,7 +121,7 @@ export function StyleCard({ style, onSelect }: StyleCardProps) {
                   .map((kw, i) => (
                     <span
                       key={i}
-                      className="px-1.5 py-0.5 text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded"
+                      className="px-1.5 py-0.5 text-[10px] bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-sm"
                     >
                       {kw.trim()}
                     </span>
@@ -132,4 +133,4 @@ export function StyleCard({ style, onSelect }: StyleCardProps) {
       </div>
     </div>
   );
-}
+});

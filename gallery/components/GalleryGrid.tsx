@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { StyleData } from "@/lib/types";
 import {
   Filters,
@@ -10,10 +11,14 @@ import {
   withStatusFilter,
 } from "@/lib/filterStyles";
 import { StyleCard } from "./StyleCard";
-import { StyleDetailModal } from "./StyleDetailModal";
 import { SearchInput } from "./SearchInput";
 import { FilterBar } from "./FilterBar";
 import { DarkModeToggle } from "./DarkModeToggle";
+
+// Pencere yalnızca bir kart açılınca gerekir; ilk yüklemeye girmez.
+const StyleDetailModal = dynamic(() =>
+  import("./StyleDetailModal").then((module) => module.StyleDetailModal)
+);
 
 interface GalleryGridProps {
   styles: StyleData[];
