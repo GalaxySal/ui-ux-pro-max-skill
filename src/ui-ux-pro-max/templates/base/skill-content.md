@@ -20,7 +20,7 @@ Then search for colors, fonts and layout that serve those answers. The data is m
 - Blue, indigo or violet is the main color only when the subject or brand calls for it. "It looks trustworthy" is not a reason.
 - Glass, aurora, neumorphism, clay, bento and glow only when the user names them.
 - Number steps only when the order matters. No stat banner, FAQ accordion or pill badge that the brief did not ask for.
-- On screens people work with: a status never looks like a button, never covers content, and uses at most two signals. When an item is done, its wording, main action and place name the next step. A state change does not resize a row or move other controls. Finished work never sits above work that is waiting.
+- On screens people work with: a status never looks like a button, never covers content, and uses at most two signals. When an item is done, its wording, main action and place name the next step. A state change does not resize a row or move the control under the pointer; the item may leave for its next list. Finished work never sits above work that is waiting.
 - What people look for most is a list or a figure, not a sentence.
 - Before delivering, use the screen: empty, partly done, all done, and with a busy day's data. If everything is red, nothing is urgent.
 
@@ -39,6 +39,10 @@ If the user prefers not to install Python, skip the CLI searches and {{#QR}}rely
 > **Note:** On Windows, use `python` instead of `python3` to run scripts (e.g., `python scripts/search.py` instead of `python3 scripts/search.py`).
 
 ---
+- Fonts: do not pick a face because the trade usually has one (serif for books, warm slab for coffee, mono for tech). Look at letters that already exist around the subject. The tool gives every project different candidates, so always pass `-p "Project Name"`; the first one is not the answer.
+- If a fact the page cannot work without is missing (phone, address, domain), show a visible draft note and list it at the end; never make it up.
+- New project: before any page code, write a one-screen `DESIGN.md` in the project root (front matter with colors, typography, spacing; then the reasons, taken from the subject) and build from it. Never copy another brand's file.
+- A page the public should find has its content and facts as text in the HTML the server sends, a clear heading structure, a matching title and description, and no invented figures. AI crawlers do not run JavaScript. Do not add FAQ or keyword sections for machines. Private screens get `noindex`, and no personal data goes into prerendered HTML.
 
 ## Using the Search Script (CLI)
 

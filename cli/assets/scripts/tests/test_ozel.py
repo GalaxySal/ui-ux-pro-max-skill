@@ -1,6 +1,7 @@
 """Fork katmanının testleri."""
 import csv
 import os
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -142,6 +143,40 @@ class OzelTest(unittest.TestCase):
         old = r"solid-js/(?:web|store)|onMount|createResource|<Suspense|<ErrorBoundary|classList|splitProps|\.Provider|<Index"
         for r in ozel._rows("stacks/solid.csv"):
             self.assertNotRegex(r["Code Good"], old)
+
+    def test_projects_get_different_faces_and_keep_them(self):
+        start = {"Heading Font": "Rokkitt", "Body Font": "Mukta"}
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0"}):
+            pick = lambda name, query="bakery website": ozel.fresh_typography(start, query, name)
+            faces = {pick(f"Fırın {i}")["Heading Font"] for i in range(60)}
+            self.assertGreater(len(faces), 30)
+            self.assertEqual(pick("Köşe Fırın"), pick("köşe fırın "))
+            for i in range(200):
+                row = pick(f"p{i}", ("bakery website", "orders dashboard", "slab bookshop")[i % 3])
+                self.assertTrue(ozel.font_ok(row["Heading Font"]) and ozel.font_ok(row["Body Font"]))
+                self.assertNotEqual(row["Heading Font"], row["Body Font"])
+            self.assertIs(pick("x", "kids learning game"), start)
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "1"}):
+            self.assertIs(ozel.fresh_typography(start, "bakery website", "x"), start)
+
+    def test_pool_weights_exist_on_google_fonts(self):
+        with open(ROOT / "data" / "google-fonts.csv", encoding="utf-8", newline="") as f:
+            styles = {r["Family"]: {s.strip() for s in r["Styles"].split("|")} for r in csv.DictReader(f)}
+        for kind, faces in ozel._pool().items():
+            for family, weights in faces:
+                self.assertLessEqual(set(weights.split(";")), styles[family], (kind, family))
+
+    def test_skill_stays_short_and_its_references_exist(self):
+        skill = next((p / ".claude/skills/ui-ux-pro-max" for p in Path(__file__).resolve().parents
+                      if (p / ".claude/skills/ui-ux-pro-max/SKILL.md").is_file()), None)
+        if skill is None:
+            self.skipTest("depo dışında çalışıyor")
+        text = (skill / "SKILL.md").read_text(encoding="utf-8")
+        self.assertLess(len(text), 10000, "Ayrıntıyı references/ altına taşı")
+        for name in set(re.findall(r"`(references/[\w-]+\.md)`", text)):
+            self.assertTrue((skill / name).is_file(), name)
+        for name in ozel.STACKS:
+            self.assertIn(f"`{name}`", text)
 
 
 if __name__ == "__main__":

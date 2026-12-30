@@ -1,4 +1,4 @@
-# Yorgun yazı tipleri. Bu listedekiler önerilmez; scripts/ozel.py okur. Son kontrol: 2026-12-25
+# Yorgun yazı tipleri. Bu listedekiler önerilmez; scripts/ozel.py okur. Son kontrol: 2026-12-30
 # Satır: ad | dalga | not.  dalga 1-2 = kaynaklarla belgeli, 3 = tahmin (yükselen)
 Inter|1|her yerde
 Inter Tight|1|Inter'in kardeşi
@@ -47,3 +47,20 @@ Familjen Grotesk|3|karşı listelerin gözdesi
 Commit Mono|3|karşı listelerin gözdesi
 IBM Plex Mono|3|"teknik" kostümü
 Avenir Next|3|Opus 5.6 sayfalarında sık
+Playfair|2|yaygın model varsayılanı
+Playfair Display SC|2|yaygın model varsayılanı
+Lora|2|yaygın model varsayılanı
+Crimson|2|yaygın model varsayılanı
+Crimson Text|2|yaygın model varsayılanı
+Crimson Pro|2|yaygın model varsayılanı
+Cormorant|2|yaygın model varsayılanı
+Cormorant Infant|2|yaygın model varsayılanı
+Cormorant Upright|2|yaygın model varsayılanı
+Cormorant SC|2|yaygın model varsayılanı
+DM Serif Text|2|yaygın model varsayılanı
+DM Mono|2|yaygın model varsayılanı
+IBM Plex Sans|2|yaygın model varsayılanı
+IBM Plex Serif|2|yaygın model varsayılanı
+Nunito Sans|1|Nunito'nun kardeşi
+Varela Round|1|"sevimli" kestirmesi
+Merriweather|1|varsayılan serif

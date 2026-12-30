@@ -2,6 +2,7 @@
 """Fork katmanı: orijinal CSV'lere dokunmadan sonuçları özelleştirir.
 
 - Türkçe harfleri eksik veya fazla kullanılmış yazı tipleri elenir, data/ozel/yazi-ciftleri.csv eklenir.
+- Tasarım sistemi sabit bir yazı çifti vermez: proje adına göre data/ozel/yazi-havuzu.txt içinden değişen adaylar gelir.
 - Yorgun stiller (cam, aurora, neumorfizm...) yalnızca istekte adı geçerse önerilir.
 - Koyu tema yalnızca istenince veya konusu gerektirince gelir (DARK_OK).
 - İstatistik şeridi, süs numarası, gereksiz SSS, geçiş ve parıltı önerileri ayıklanır.
@@ -13,6 +14,7 @@ UUPM_ORIJINAL=1 katmanı kapatır ve orijinal davranışı verir.
 """
 import colorsys
 import csv
+import hashlib
 import json
 import os
 import re
@@ -282,6 +284,68 @@ def add_stacks(config, versions, applicability, query_names):
         applicability[name] = applies
         if version:
             versions[name], query_names[name] = version, query_name
+
+
+# İstek yazının türünü söylüyorsa o tür; söylediği tür havuzda yoksa arama sonucu kalır.
+_KINDS = (("slab", r"\bslab\b"), ("narrow", r"\b(?:condensed|narrow)\b|\bdar (?:yazı|harf)"),
+          ("sans", r"\bsans\b|\btırnaksız\b"), ("serif", r"\bserif\b|\btırnaklı\b"))
+_KEEP_FONTS = re.compile(r"\b(?:mono|monospace|terminal|typewriter|pixel|8-?bit|gothic|blackletter|handwrit\w*|dyslexi\w*"
+                         r"|low vision|kids?|child\w*|daktilo|piksel|gotik|el yazısı|çocuk\w*|disleksi)\b", re.I)
+
+
+@lru_cache(maxsize=1)
+def _pool():
+    pool = {}
+    with open(DIR / "yazi-havuzu.txt", encoding="utf-8") as f:
+        for line in f:
+            if line.strip() and not line.startswith("#"):
+                kind, family, weights = line.strip().split("|")
+                if font_ok(family):
+                    pool.setdefault(kind, []).append((family, weights))
+    return pool
+
+
+def fresh_typography(row, query, project_name=None):
+    """Sabit çift yerine her projeye farklı adaylar; aynı proje hep aynısını alır.
+
+    Konudan yazı tipi türetmek (kahveci -> sıcak slab) klişe ürettiği için seçim konuya bakmaz.
+    Asıl kararı ajan verir: adaylar yalnızca başlangıçtır.
+    """
+    query = query or ""
+    if (os.environ.get("UUPM_ORIJINAL") == "1" or _KEEP_FONTS.search(query)
+            or row.get("Heading Font") in OTHER_SCRIPTS):
+        return row
+    seed = hashlib.sha256((project_name or query).strip().casefold().encode("utf-8")).digest()
+    pool, bodies = _pool(), _pool()["body"]
+    kinds = [k for k in pool if k != "body"]
+    asked = next((k for k, words in _KINDS if re.search(words, query, re.I)), None)
+    if screen_pattern(query):
+        asked = asked or "sans"  # Her gün çalışılan ekran okunaklı ve sade kalır.
+    first = kinds.index(asked) if asked else seed[0] % len(kinds)
+    order = kinds[first:] + kinds[:first]
+    heads = [(kind, *pool[kind][int.from_bytes(seed[2 + 2 * i:4 + 2 * i], "big") % len(pool[kind])])
+             for i, kind in enumerate(order)]
+    others = []
+    for step in range(len(bodies)):
+        candidate = bodies[(int.from_bytes(seed[20:22], "big") + step * 7) % len(bodies)]
+        if candidate[0] not in {h[1] for h in heads}:
+            others.append(candidate)
+        if len(others) == 3:
+            break
+    body = others[0]
+    kind, head, weights = heads[0]
+    families = "&".join(f"family={name.replace(' ', '+')}:wght@{w}" for name, w in ((head, weights), body))
+    url = f"https://fonts.googleapis.com/css2?{families}&display=swap"
+    generic = "serif" if kind in ("serif", "slab") else "sans-serif"
+    return {
+        "Font Pairing Name": f"{head} + {body[0]}", "Category": f"{kind} + sans",
+        "Heading Font": head, "Body Font": body[0],
+        "Mood/Style Keywords": "Starting point, not a decision. Keep a face only if letters like it already exist around the subject",
+        "Best For": "Compare headings " + ", ".join(f"{name} ({k})" for k, name, _ in heads[1:])
+                    + "; body " + ", ".join(name for name, _ in others[1:]),
+        "Google Fonts URL": url, "CSS Import": f"@import url('{url}');",
+        "Tailwind Config": f"fontFamily: {{ heading: ['{head}', '{generic}'], body: ['{body[0]}', 'sans-serif'] }}",
+    }
 
 
 RULES = {"ui-reasoning.csv": _reasoning, "landing.csv": _landing,

@@ -841,6 +841,8 @@ class DesignSystemGenerator:
         if chinese_script:
             best_typography = self._typography_row(
                 _CHINESE_TYPOGRAPHY[chinese_script]) or best_typography
+        else:
+            best_typography = ozel.fresh_typography(best_typography, query, project_name)
         best_landing = next(
             (row for row in landing_results
              if row.get("Pattern Name") == reasoning.get("pattern")),

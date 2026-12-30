@@ -1,0 +1,145 @@
+# Başlık ve metin yazısı adayları. Hepsi Türkçe harfleri eksiksiz Google yazı tipleri; scripts/ozel.py okur.
+# Proje adı her projeye farklı adaylar seçer. Yorgun listeye giren ad kendiliğinden düşer. Satır: tür|ad|ağırlıklar
+serif|Vollkorn|400;600;700
+serif|Faustina|400;600;700
+serif|Literata|400;600;700
+serif|Gelasio|400;600;700
+serif|Eczar|400;600;700
+serif|Frank Ruhl Libre|400;600;700
+serif|Andada Pro|400;600;700
+serif|Inria Serif|400;700
+serif|Martel|400;600;700
+serif|Enriqueta|400;600;700
+serif|Petrona|400;600;700
+serif|Noticia Text|400;700
+serif|Manuale|400;600;700
+serif|Yrsa|400;600;700
+serif|Trirong|400;600;700
+serif|Brygada 1918|400;600;700
+serif|Taviraj|400;600;700
+serif|Piazzolla|400;600;700
+serif|Platypi|400;600;700
+serif|Labrada|400;600;700
+serif|Texturina|400;600;700
+serif|Wittgenstein|400;600;700
+serif|Ancizar Serif|400;600;700
+serif|Grenze|400;600;700
+serif|Caladea|400;700
+serif|Hahmlet|400;600;700
+serif|Source Serif 4|400;600;700
+slab|Zilla Slab|400;600;700
+slab|Aleo|400;600;700
+slab|Besley|400;600;700
+slab|Montagu Slab|400;600;700
+slab|Rokkitt|400;600;700
+slab|BioRhyme|400;600;700
+slab|Hepta Slab|400;600;700
+slab|Podkova|400;600;700
+slab|Kreon|400;600;700
+slab|Epunda Slab|400;600;700
+slab|Kameron|400;600;700
+slab|Bevan|400
+slab|Alfa Slab One|400
+slab|Crete Round|400
+slab|Arbutus Slab|400
+sans|Archivo|400;600;700
+sans|Libre Franklin|400;600;700
+sans|Red Hat Display|400;600;700
+sans|Overpass|400;600;700
+sans|Epilogue|400;600;700
+sans|Signika|400;600;700
+sans|Commissioner|400;600;700
+sans|Encode Sans|400;600;700
+sans|Radio Canada Big|400;600;700
+sans|Gantari|400;600;700
+sans|Zalando Sans|400;600;700
+sans|Zalando Sans Expanded|400;600;700
+sans|Alegreya Sans|400;700
+sans|Chivo|400;600;700
+sans|Wix Madefor Display|400;600;700
+sans|Sofia Sans|400;600;700
+sans|Kumbh Sans|400;600;700
+sans|Geologica|400;600;700
+sans|Reddit Sans|400;600;700
+sans|Cabin|400;600;700
+sans|Maven Pro|400;600;700
+sans|Inria Sans|400;700
+sans|Proza Libre|400;600;700
+sans|Asap|400;600;700
+sans|Ysabeau|400;600;700
+sans|Ubuntu Sans|400;600;700
+sans|Cuprum|400;600;700
+sans|Hammersmith One|400
+narrow|Barlow Condensed|400;600;700
+narrow|Saira Condensed|400;600;700
+narrow|Sofia Sans Condensed|400;600;700
+narrow|Sofia Sans Extra Condensed|400;600;700
+narrow|Big Shoulders|400;600;700
+narrow|Asap Condensed|400;600;700
+narrow|Encode Sans Condensed|400;600;700
+narrow|Fira Sans Condensed|400;600;700
+narrow|Yanone Kaffeesatz|400;600;700
+narrow|BenchNine|400;700
+narrow|Khand|400;600;700
+narrow|Antonio|400;600;700
+narrow|Alumni Sans|400;600;700
+narrow|League Gothic|400
+narrow|Pathway Gothic One|400
+narrow|Archivo Narrow|400;600;700
+narrow|Special Gothic Condensed One|400
+display|Calistoga|400
+display|Chonburi|400
+display|Young Serif|400
+display|Suez One|400
+display|Rozha One|400
+display|Orelega One|400
+display|Yeseva One|400
+display|Gloock|400
+display|Caudex|400;700
+display|Marcellus|400
+display|Forum|400
+display|MuseoModerno|400;600;700
+display|Tilt Warp|400
+display|Bowlby One SC|400
+display|Dela Gothic One|400
+display|Protest Strike|400
+display|Goldman|400;700
+display|Big Shoulders Stencil|400;600;700
+display|Red Rose|400;600;700
+display|Kalnia|400;600;700
+display|Grenze Gotisch|400;600;700
+display|Modern Antiqua|400
+display|Racing Sans One|400
+display|Anybody|400;600;700
+display|Funnel Display|400;600;700
+display|Unna|400;700
+body|Source Sans 3|400;600;700
+body|Fira Sans|400;600;700
+body|Overpass|400;600;700
+body|Mukta|400;600;700
+body|Sarabun|400;600;700
+body|Asap|400;600;700
+body|Chivo|400;600;700
+body|Alegreya Sans|400;700
+body|Red Hat Text|400;600;700
+body|Libre Franklin|400;600;700
+body|Cabin|400;600;700
+body|Karla|400;600;700
+body|Andika|400;700
+body|Reddit Sans|400;600;700
+body|Wix Madefor Text|400;600;700
+body|Atkinson Hyperlegible Next|400;600;700
+body|Radio Canada|400;600;700
+body|Proza Libre|400;600;700
+body|Ubuntu Sans|400;600;700
+body|Encode Sans|400;600;700
+body|Zalando Sans|400;600;700
+body|Be Vietnam Pro|400;600;700
+body|Signika|400;600;700
+body|Hind|400;600;700
+body|Sofia Sans|400;600;700
+body|Afacad|400;600;700
+body|Commissioner|400;600;700
+body|Kumbh Sans|400;600;700
+body|Inria Sans|400;700
+body|Ysabeau|400;600;700

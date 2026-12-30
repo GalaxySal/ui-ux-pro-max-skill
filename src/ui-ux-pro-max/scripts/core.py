@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 from math import log
 from collections import defaultdict
+from functools import lru_cache
 from itertools import islice
 
 import ozel
@@ -547,24 +548,28 @@ def _synonym_rule(variant, canonical):
 
 
 _SORTED_SYNONYMS = sorted(_SYNONYMS.items(), key=lambda item: len(item[0]), reverse=True)
-_SYNONYM_RULES = [
-    (re.compile(pattern_str, re.IGNORECASE), replacement)
-    for variant, canonical in _SORTED_SYNONYMS
-    for pattern_str, replacement in [_synonym_rule(variant, canonical)]
-]
+_SYNONYM_VARIANTS = tuple(variant.lower() for variant, _ in _SORTED_SYNONYMS)
 
-_SYNONYM_CANDIDATE_RE = re.compile(
-    "(?:" + "|".join(_synonym_rule(variant, canonical)[0] for variant, canonical in _SORTED_SYNONYMS) + ")",
-    re.IGNORECASE,
-)
+
+@lru_cache(maxsize=1)
+def _synonym_rules():
+    """Compiled only when a text really contains a synonym; most searches never need them."""
+    rules = [(pattern_str, replacement) for variant, canonical in _SORTED_SYNONYMS
+             for pattern_str, replacement in [_synonym_rule(variant, canonical)]]
+    candidate = re.compile("(?:" + "|".join(pattern for pattern, _ in rules) + ")", re.IGNORECASE)
+    return candidate, [(re.compile(pattern, re.IGNORECASE), replacement) for pattern, replacement in rules]
 
 
 def _normalize(text):
     """Apply Arabic diacritic stripping and longest-first synonym substitution at token boundaries."""
     normalized = _ARABIC_DIACRITICS_RE.sub("", str(text))
-    if not _SYNONYM_CANDIDATE_RE.search(normalized):
+    lowered = normalized.lower()
+    if not any(variant in lowered for variant in _SYNONYM_VARIANTS):
         return normalized
-    for pattern, canonical in _SYNONYM_RULES:
+    candidate, rules = _synonym_rules()
+    if not candidate.search(normalized):
+        return normalized
+    for pattern, canonical in rules:
         normalized = pattern.sub(canonical, normalized)
     return normalized
 
@@ -902,6 +907,8 @@ def _domain_keywords():
 
 
 def _contains_phrase(text, phrase):
+    if phrase not in text:
+        return False
     if re.search(r"\w", phrase):
         return bool(re.search(r'(?<!\w)' + re.escape(phrase) + r'(?!\w)', text))
     return phrase in text
@@ -1322,7 +1329,8 @@ def search_stack(query, stack, max_results=MAX_RESULTS, diagnostics=False):
 
     rows = _load_rows_or_empty(filepath)
     row_filter, cache_variant = _stack_row_filter(rows, query, stack)
-    threshold = _NO_THRESHOLD if cache_variant == "legacy-only" else _STACK_THRESHOLD
+    # Kısa listelerde BM25 puanı düşük kalır; fork'un küçük rehberlerinde kapsama yeter.
+    threshold = _NO_THRESHOLD if cache_variant == "legacy-only" or stack in ozel.STACKS else _STACK_THRESHOLD
     exact = (_legacy_successor_guidance(rows, query, stack, row_filter)
              or _exact_stack_identifier(rows, query, row_filter))
     if exact is not None:
