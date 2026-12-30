@@ -31,6 +31,7 @@ EXPECTED = {
 
 def gate():
     os.environ["UUPM_ORIJINAL"] = "0"
+    os.environ["UUPM_HISTORY"] = "off"  # Sonuç, çalışan kişinin projelerine bağlı olmasın.
     sys.path.insert(0, str(TESTS.parent))
     result = unittest.TextTestRunner(stream=open(os.devnull, "w", encoding="utf-8")).run(
         unittest.defaultTestLoader.discover(str(TESTS), pattern="test_*.py"))

@@ -19,6 +19,12 @@ Then search for colors, fonts and layout that serve those answers. The data is m
 - Light by default. Go dark only when the brief asks for it or the product is used in the dark or to view images.
 - Blue, indigo or violet is the main color only when the subject or brand calls for it. "It looks trustworthy" is not a reason.
 - Glass, aurora, neumorphism, clay, bento and glow only when the user names them.
+- No colored stripe on a card's edge. No decorative gradient, on text least of all; a gradient that means something, such as a heat map or the sky, is fine.
+- No fake life: viewer counts, countdowns without a deadline, screenshots or phone mockups filled with invented data.
+- Leave scrolling and the mouse pointer alone. No fade-in on every section.
+- Underlined links, dense tables, visible borders and native controls are welcome when they help.
+- Give the page one element from the subject that does a job; keep the rest quiet. Prefer undo over asking for confirmation, and keep half-filled forms.
+- Before delivering, run `slop_check.py` (next to `search.py`) on the project folder. Remove every FIX; for each LOOK, remove it or write `slop-ok: <reason>` beside it in a comment.
 - Platform design systems are not a cliché at home. In an iOS, macOS, Windows or Android app, or when the user names Apple's guidelines, Fluent or Material, follow that system fully: its components, materials (Liquid Glass and Mica included) and system type. The bans on glass and common faces do not apply there. Take San Francisco and Segoe from the system, never as bundled files; give Material the product's own seed color instead of the default purple. Do not dress an ordinary website in a platform's look unless asked. The same goes for any other design system the user or project has chosen.
 - Number steps only when the order matters. No stat banner, FAQ accordion or pill badge that the brief did not ask for.
 - On screens people work with: a status never looks like a button, never covers content, and uses at most two signals. When an item is done, its wording, main action and place name the next step. A state change does not resize a row or move the control under the pointer; the item may leave for its next list. Finished work never sits above work that is waiting.

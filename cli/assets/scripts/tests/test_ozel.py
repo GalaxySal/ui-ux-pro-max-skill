@@ -3,6 +3,7 @@ import csv
 import os
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -11,6 +12,10 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import ozel  # noqa: E402
+import projects  # noqa: E402
+import slop_check  # noqa: E402
+
+os.environ["UUPM_HISTORY"] = "off"
 
 
 def luminance(color):
@@ -221,6 +226,71 @@ class OzelTest(unittest.TestCase):
             self.assertTrue((skill / name).is_file(), name)
         for name in ozel.STACKS:
             self.assertIn(f"`{name}`", text)
+
+
+class SlopCheckTest(unittest.TestCase):
+    def rules(self, text, suffix=".html"):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / f"page{suffix}"
+            path.write_text(text, encoding="utf-8")
+            return {(r["rule"], r["level"]) for r in slop_check.check(folder)[1]}
+
+    def test_finds_each_sign(self):
+        cases = {
+            ("edge-stripe", "FIX"): "<style>:root{--a:#7c3aed}.card{border-left:4px solid var(--a)}</style>",
+            ("gradient-text", "FIX"): "<style>h1{background-clip:text}</style>",
+            ("gradient", "LOOK"): "<style>main{background:linear-gradient(#fff,#eee)}</style>",
+            ("glow", "FIX"): "<style>.b{box-shadow:0 0 40px #7c3aed}</style>",
+            ("eyebrow-pill", "FIX"): '<span class="badge">Yeni</span><h1>x</h1>',
+            ("tired-font", "FIX"): "<style>body{font-family:'Inter',sans-serif}</style>",
+            ("always-dark", "LOOK"): "<style>body{color:#fff;background:#0b0b0f}</style>",
+            ("numbered-steps", "LOOK"): "<b>01</b><p>Seç</p><b>02</b><p>Öde</p><b>03</b><p>Al</p>",
+            ("stat-row", "LOOK"): "<b>10K+</b><i>a</i><b>99%</b><i>b</i><b>24/7</b><i>c</i>",
+            ("fake-liveness", "FIX"): "<p>Şu an 23 kişi bakıyor</p>",
+            ("scroll-hijack", "FIX"): "<script>addEventListener('wheel', e => { e.preventDefault() })</script>",
+        }
+        for expected, text in cases.items():
+            with self.subTest(rule=expected[0]):
+                self.assertIn(expected, self.rules(text))
+
+    def test_ordinary_pages_stay_clean(self):
+        page = ("<html lang='tr'><style>body{background:#f7faf3;color:#1b2a1f;font-family:Overpass,sans-serif}"
+                "tr{border-bottom:1px solid #ccc}.a{border-left:1px solid #ddd}a{text-decoration:underline}"
+                "pre{font-family:'JetBrains Mono',monospace}.c{box-shadow:0 2px 6px rgba(0,0,0,.2)}</style>"
+                "<h1>Köşe Fırın</h1><table><tr><td>15</td><td>20</td><td>45</td></tr></table>"
+                "<ol><li>1</li><li>2</li><li>3</li></ol><p>90 TL</p></html>")
+        self.assertEqual(self.rules(page), set())
+
+    def test_a_reason_accepts_one_finding(self):
+        text = "<style>\n/* slop-ok: ısı haritası ölçeği */\n.a{background:linear-gradient(#fff,#a00)}\n\n\n.b{background:linear-gradient(#fff,#eee)}</style>"
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "a.html").write_text(text, encoding="utf-8")
+            self.assertEqual([r["line"] for r in slop_check.check(folder)[1]], [6])
+
+
+class ProjectsTest(unittest.TestCase):
+    DESIGN = '---\nname: "{}"\ncolors:\n  primary: "{}"\ntypography:\n  h1:\n    fontFamily: {}\n  body:\n    fontFamily: Mukta, sans-serif\n---\n'
+
+    def test_remembers_and_avoids_past_faces(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0", "UUPM_HISTORY": str(Path(folder) / "alt" / "p.json")}):
+            first = projects.read_design(self.DESIGN.format("Köşe Fırın", "#A81E17", "Rokkitt"))
+            self.assertEqual(first, {"name": "Köşe Fırın", "faces": ["Rokkitt", "Mukta"], "color": "#A81E17"})
+            self.assertTrue(projects.save(first))
+            self.assertEqual(projects.look_alikes(first), [])
+            self.assertEqual(len(projects.look_alikes(projects.read_design(self.DESIGN.format("B", "#B3261E", "Aleo")))), 1)
+            self.assertEqual(projects.used_faces("köşe fırın"), set())
+            taken = ozel.fresh_typography({}, "bakery website", "Fırın 1")["Heading Font"]
+            projects.save({"name": "Eski", "faces": [taken], "color": ""})
+            self.assertNotEqual(ozel.fresh_typography({}, "bakery website", "Fırın 1")["Heading Font"], taken)
+
+    def test_off_and_broken_files_are_harmless(self):
+        self.assertFalse(projects.save({"name": "x", "faces": ["y"], "color": ""}))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "p.json"
+            path.write_text("[bozuk", encoding="utf-8")
+            with mock.patch.dict(os.environ, {"UUPM_HISTORY": str(path)}):
+                self.assertEqual(projects.used_faces(), set())
 
 
 if __name__ == "__main__":

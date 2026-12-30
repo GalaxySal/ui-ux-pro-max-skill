@@ -22,6 +22,8 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+import projects
+
 DIR = Path(__file__).parent.parent / "data" / "ozel"
 # Çince, Arapça gibi yazılar için gereken çiftler; Türkçe harf aranmaz.
 OTHER_SCRIPTS = ("Noto Serif JP", "Noto Sans JP", "Noto Sans KR", "Noto Serif TC", "Noto Sans TC",
@@ -73,7 +75,8 @@ INSTEAD = {
 AVOID = ("Stat banner row unless the brief supplies those exact numbers", "Numbered 1-2-3 steps unless order matters",
          "FAQ accordion nobody asked for", "Gradient backgrounds or gradient text", "Colored glows",
          "Pill badge above the headline", "Colored stripe on card edges", "Frosted glass panels unless requested",
-         "Secondary labels that repeat what the layout already shows")
+         "Secondary labels that repeat what the layout already shows",
+         "Live viewer counts, fake countdowns and mockups with invented data")
 _TIRED_WORDS = re.compile(r"purple|violet|indigo|gradient|neon|glow|blur|glass|aurora|counter animation|\bblue\b", re.I)
 
 
@@ -372,7 +375,10 @@ def fresh_typography(row, query, project_name=None):
             "Tailwind Config": f"fontFamily: {{ heading: ['{face}', 'system-ui', 'sans-serif'], body: ['{face}', 'system-ui', 'sans-serif'] }}",
         }
     seed = hashlib.sha256((project_name or query).strip().casefold().encode("utf-8")).digest()
-    pool, bodies = _pool(), _pool()["body"]
+    # Başka projelerde kullanılan yazılar yeniden önerilmez; tür tükenirse kural gevşer.
+    taken = projects.used_faces(project_name)
+    pool = {kind: [f for f in faces if f[0] not in taken] or faces for kind, faces in _pool().items()}
+    bodies = pool["body"]
     kinds = [k for k in pool if k != "body"]
     asked = next((k for k, words in _KINDS if re.search(words, query, re.I)), None)
     if screen_pattern(query) or _READ_FIRST.search(query):
