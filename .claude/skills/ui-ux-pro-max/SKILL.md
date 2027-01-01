@@ -21,7 +21,7 @@ Then search for colors, fonts and layout that serve those answers. When a result
 
 **Fonts.** Do not pick a face because the trade usually has one: a serif for books, a warm slab for coffee, mono for tech. Look at letters that already exist around the subject, such as a crate stencil, a shop sign, a ticket or a form, and choose by that. Never start from Inter, Roboto, Geist, Poppins, Montserrat or a company's own face such as Samsung Sans or Google Sans; full list: `data/ozel/yorgun-fontlar.txt`. Code faces such as JetBrains Mono are right for code and developer tools, not as decoration. A face the user or project already uses stays, whatever any list says; note it in `DESIGN.md`.
 
-The tool gives every project different candidates on purpose, so always pass `-p "Project Name"`; the first is not the answer. Products of one type get the same palette, so take the main hue from the subject.
+The tool gives every project different candidates on purpose, so always pass `-p "Project Name"`; the first is not the answer. Take the main hue from the subject.
 
 **One signature.** One element from the subject does a job; the rest stays quiet. Look at two rivals, write three ideas and drop the first: everyone gets that one. The tool names two sides to look from. The chosen one is the largest thing on the first screen, not a detail further down. What people ask most gets the most room, and a part with nothing to say gets no box. Ideas, undo and Turkish text: `references/craft.md`. When turning a product answers a question (sides, parts, colors, size), use real 3D: `references/3d.md`.
 
@@ -49,7 +49,7 @@ The project's own stack, or the one the user names, always wins; React, Next.js 
 - Light by default. Go dark only when the brief asks for it or the product is used in the dark or to view images.
 - Blue, indigo or violet is the main color only when the subject or brand calls for it. "Trustworthy" is not a reason.
 - **The swap test:** a choice that would suit any other business is filler, and the opposite of a cliché is one too. Let the subject decide. No equal icon cards, colored word in a headline, centered everything, spaced small capitals, emoji icons, self-moving slides, self-opening windows, stock people, or cream with serif and terracotta. For a new page read `references/cliches.md`.
-- Glass, aurora, neumorphism, clay, bento and glow only when the user names them.
+- Glass, aurora, neumorphism, clay, bento and glow only when the user names them. Glass then floats over real content; cards stay solid.
 - No colored stripe on a card's edge. No decorative gradient, on text least of all; a gradient that means something, such as a heat map or the sky, is fine.
 - No fake life: viewer counts, countdowns without a deadline, screenshots or phone mockups filled with invented data.
 - Leave scrolling and the mouse pointer alone. Content is readable at once; motion never hides it.

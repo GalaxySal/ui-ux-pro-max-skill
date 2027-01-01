@@ -33,6 +33,18 @@ For each visible choice ask: **would it survive if the business were swapped for
 
 **Look at two or three rivals before the signature.** Same subject, same first idea holds for real teams too: tools that run on every platform all open with a row of screens on a blue ground. If yours would stand unnoticed in that row, start from the difference.
 
+## When the user asks for a worn-out style
+
+Do it, but do the real thing instead of the template. Search `--domain style` for the recipe.
+
+- **Glass** is a material for controls that float over content. A bar over scrolling photos, controls on a map or video: yes. Cards, figures, forms and text: solid. If nothing worth seeing lies behind it, there is nothing to blur; never add a gradient or a colored blob so that the glass shows. One or two surfaces, never glass on glass, at least 70% opaque: white at 15% over a dark photo leaves text at 1.2:1.
+- **Aurora and mesh:** a picture with a place and a meaning, not a wash behind everything.
+- **Neumorphism:** only controls that exist as objects, with an edge that is visible without the shadow.
+- **Clay:** one modeled figure, not inflated cards.
+- **Bento:** tile sizes come from the content.
+
+If they want it everywhere, say in one sentence what it costs, show the restrained version first, and follow their decision.
+
 ## Only with a reason
 
 Write the reason in `DESIGN.md`. "It looks modern" is not one.

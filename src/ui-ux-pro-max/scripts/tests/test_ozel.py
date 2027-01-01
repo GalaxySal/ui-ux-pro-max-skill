@@ -229,6 +229,38 @@ class OzelTest(unittest.TestCase):
             self.assertIn(f"`{name}`", text)
 
 
+class WornStylesTest(unittest.TestCase):
+    """Yorgun bir stil adıyla istenince de şablonu değil, doğru tarifi gelir."""
+
+    def setUp(self):
+        with open(ROOT / "data" / "styles.csv", encoding="utf-8", newline="") as file:
+            source = list(csv.DictReader(file))
+        with mock.patch.dict(os.environ, {"UUPM_ORIJINAL": "0"}):
+            self.rows = {r["Style Category"]: r for r in ozel.apply(ROOT / "data" / "styles.csv", source)}
+
+    def test_every_recipe_belongs_to_a_style(self):
+        own = {r["Style Category"] for r in ozel._rows("stil-tarifleri.csv")}
+        self.assertLessEqual(own, set(self.rows))
+        self.assertLessEqual(set(ozel.RESTRICTED) - own, {"Liquid Glass", "Dark Mode (OLED)", "Cyberpunk Mobile HUD"})
+
+    def test_glass_floats_over_content(self):
+        row = self.rows["Glassmorphism"]
+        self.assertIn("Cards", row["Do Not Use For"])
+        self.assertNotRegex(row["Best For"], r"(?i)saas|dashboard|corporate")
+        self.assertNotRegex(row["Keywords"], r"(?i)vibrant|light source")
+        self.assertIn("prefers-reduced-transparency", row["CSS/Technical Keywords"])
+        opacity = [float(a) for a in re.findall(r"rgba\([^)]*,([\d.]+)\)", row["CSS/Technical Keywords"])]
+        self.assertTrue(opacity and min(opacity) >= .7)
+
+    def test_other_styles_do_not_smuggle_glass_or_glow(self):
+        own = {r["Style Category"] for r in ozel._rows("stil-tarifleri.csv")} | ozel.PERIOD
+        for name, row in self.rows.items():
+            if name not in own and row["Status"] != "deprecated":
+                with self.subTest(style=name):
+                    self.assertNotRegex(" ".join(row[c] or "" for c in ozel._RECIPE), ozel._WORN)
+                    self.assertTrue(row["Effects & Animation"] and row["Keywords"])
+
+
 class SlopCheckTest(unittest.TestCase):
     def rules(self, text, suffix=".html"):
         with tempfile.TemporaryDirectory() as folder:
@@ -263,6 +295,10 @@ class SlopCheckTest(unittest.TestCase):
             ("sameness", "LOOK"): "<style>" + ".a{border-radius:16px;box-shadow:0 4px 12px #0001}" * 5 + "</style>",
             ("centered", "LOOK"): "<style>section{padding:2rem;text-align:center}</style>",
             ("icon-cards", "LOOK"): "<div><svg></svg><h3>a</h3></div>" * 3,
+            ("glass-card", "FIX"): "<style>.card{backdrop-filter:blur(12px)}</style>",
+            ("glass-card", "LOOK"): "<style>.k{backdrop-filter:blur(15px);border-radius:20px;padding:18px}</style>",
+            ("light-blob", "LOOK"): "<style>.b{filter:blur(80px)}</style>",
+            ("glass-without-solid", "LOOK"): "<style>.bar{backdrop-filter:blur(12px)}</style>",
             ("endless-video", "LOOK"): "<video autoplay loop muted poster='a.webp' src='a.mp4'></video>",
             ("video-no-poster", "LOOK"): "<video autoPlay muted controls src='a.mp4'></video>",
             ("changing-word", "LOOK"): "<h1>Build <span class='morph-word'>web</span></h1>",
@@ -306,6 +342,12 @@ class SlopCheckTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "a.html").write_text(text, encoding="utf-8")
             self.assertEqual([r.get("layers", 1) for r in slop_check.check(folder)[1]], [2, 1])
+
+    def test_glass_on_a_floating_bar_is_not_a_card(self):
+        bar = ("<style>.bar{position:sticky;backdrop-filter:blur(16px);background:rgba(255,255,255,.75)}.card{background:#fff}"
+               "@media (prefers-reduced-transparency:reduce){.bar{backdrop-filter:none;background:#fff}}</style>")
+        self.assertEqual(self.rules(bar), {("glass", "LOOK")})
+        self.assertNotIn(("glass-card", "FIX"), self.rules('<div className="sticky backdrop-blur rounded-xl p-4">x</div>', ".tsx"))
 
     def test_own_viewer_passes_its_own_check(self):
         viewer = slop_check.TIRED.parent / "3d" / "product-viewer.js"

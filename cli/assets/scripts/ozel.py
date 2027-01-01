@@ -47,6 +47,7 @@ RESTRICTED = {
     "Bento Box Grid": r"bento",
     "Spatial UI (VisionOS)": r"spatial|vision ?os",
     "Cyberpunk UI": r"cyber ?punk|siber ?punk|neon",
+    "Cyberpunk Mobile HUD": r"cyber ?punk|siber ?punk|neon|\bhud\b",
     "Dark Mode (OLED)": rf"dark|oled|night mode|midnight|koyu|karanlık|{_NO_LIGHT}",
 }
 # Karanlıkta kullanılan veya görüntünün öne çıkması gereken ürünler.
@@ -437,7 +438,36 @@ def fresh_typography(row, query, project_name=None):
     }
 
 
-RULES = {"ui-reasoning.csv": _reasoning, "landing.csv": _landing,
+def _styles(rows):
+    """Yorgun stil adıyla istenince de eski tarifle gelmez; kaynak satırın kalan sütunları korunur."""
+    own = {r["Style Category"]: {k: v for k, v in r.items() if v} for r in _rows("stil-tarifleri.csv")}
+    return [{**r, **own[r["Style Category"]]} if r["Style Category"] in own else _without_worn(r) for r in rows]
+
+
+# Kendi dönemini canlandıran stillerde ışıma konunun parçasıdır.
+PERIOD = frozenset(("Retro-Futurism", "Vaporwave", "Y2K Aesthetic", "HUD / Sci-Fi FUI", "Cyberpunk Mobile HUD", "Liquid Glass",
+                    "Apple Native Experience"))
+_RECIPE = ("Keywords", "Secondary Colors", "Effects & Animation", "AI Prompt Keywords", "CSS/Technical Keywords",
+           "Implementation Checklist", "Design System Variables")
+_WORN = re.compile(r"glass|frosted|backdrop|blurview|light blob|ambient blob|blob oscillation|glow|gradient text|background-clip|aurora"
+                   r"|#6366F1|#8B5CF6|#7C3AED|#A78BFA|border-left color", re.I)
+
+
+def _without_worn(row):
+    """Adı başka olan stillerin tarifindeki cam, ışıma ve mor parçalarını çıkarır."""
+    if row["Style Category"] in PERIOD:
+        return row
+    row = dict(row)
+    for column in _RECIPE:
+        text = row.get(column) or ""
+        if _WORN.search(text):
+            parts = re.split(r"([,;]\s+(?![^(]*\)))", text)
+            kept = [p for p in parts[::2] if not _WORN.search(p)]
+            row[column] = ", ".join(p.strip() for p in kept if p.strip()) or text if kept else ""
+    return row
+
+
+RULES = {"styles.csv": _styles, "ui-reasoning.csv": _reasoning, "landing.csv": _landing,
          "typography.csv": _typography, "colors.csv": _colors, "google-fonts.csv": _google_fonts}
 
 

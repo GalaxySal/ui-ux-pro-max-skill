@@ -33,6 +33,13 @@ RULES = [(name, level, re.compile(pattern, re.I | re.S), message) for name, leve
     ("gradient", "LOOK", r"(?:linear|radial|conic)-gradient\(|\bbg-(?:gradient|linear|radial|conic)-(?:to-|\d|\[)",
      "Gradient. Keep it only if it means something: a data scale, sky, light on a real object."),
     ("glass", "LOOK", r"backdrop-filter\s*:\s*(?!none)|\bbackdrop-blur\b", "Glass effect. Only when the user or the platform asks for it."),
+    ("glass-card", "FIX", r"[^{};]*(?:card|tile|feature|stat|pricing|testimonial)[^{};]*\{[^{}]*backdrop-filter\s*:\s*(?!none)"
+                          r"|class(?:Name)?=[\"'](?=[^\"']*\bbackdrop-blur)(?=[^\"']*\brounded-(?:xl|2xl|3xl))(?=[^\"']*\bp-\d)(?![^\"']*\b(?:fixed|sticky|absolute)\b)[^\"']*",
+     "Glass card. Glass belongs to what floats over content, such as a bar, a menu or controls on a photo. Give cards a solid surface."),
+    ("glass-card", "LOOK", r"\{(?=[^{}]*backdrop-filter\s*:\s*(?!none))(?=[^{}]*border-radius)(?=[^{}]*padding)(?![^{}]*position\s*:\s*(?:fixed|sticky|absolute))[^{}]*\}",
+     "Rounded glass box that does not float. If it is a card, give it a solid surface."),
+    ("light-blob", "LOOK", r"(?<![-\w])filter\s*:\s*blur\(\s*(?:[4-9]\d|\d{3,})px|(?<![-\w])blur-(?:2xl|3xl|\[(?:[4-9]\d|\d{3,})px\])",
+     "Blurred color blob. It only fills an empty background."),
     ("fake-liveness", "FIX", r"\b\d+\s+(?:kişi|people|users|visitors)\s+(?:şu an(?:da)?\s+|are\s+|currently\s+)*(?:bakıyor|inceliyor|görüntülüyor|viewing|looking|watching)",
      "Live viewer count. Remove it unless it comes from real data."),
     ("countdown", "LOOK", r"\bcountdown\b|geri ?sayım", "Countdown. Only for a real deadline."),
@@ -216,6 +223,7 @@ def _hidden_until_motion(text):
     return m.start() if m else None
 
 
+GLASS = re.compile(r"backdrop-filter\s*:\s*(?!none)|(?<![-\w])backdrop-blur")
 MOTION = re.compile(r"@keyframes\b|\bfrom\s+[\"'](?:framer-motion|motion/react|gsap|animejs)[\"']")
 
 
@@ -311,6 +319,11 @@ def check(target):
                 blocks[block] = result
             results.append(result)
     whole = "\n".join(texts.values())
+    glass = next(((p, m) for p, t in texts.items() for m in [GLASS.search(t)] if m), None)
+    if glass and "prefers-reduced-transparency" not in whole:
+        path, m = glass
+        results.append({"level": "LOOK", "rule": "glass-without-solid", "file": str(path), "line": texts[path].count("\n", 0, m.start()) + 1,
+                        "message": "Glass without a solid version for prefers-reduced-transparency. Not every browser knows it, so keep the glass at least 70% opaque too."})
     first = next(((p, m) for p, t in texts.items() for m in [MOTION.search(t)] if m), None)
     if first and not re.search(r"prefers-reduced-motion|useReducedMotion|reducedMotion|\bmotion-(?:reduce|safe):", whole):
         path, m = first
